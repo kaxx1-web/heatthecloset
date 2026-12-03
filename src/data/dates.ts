@@ -80,3 +80,10 @@ export function addDays(date: ISODate, days: number): ISODate {
   const d = new Date((dayIndex(date) + days) * MS_PER_DAY)
   return toISODate(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate())
 }
+
+// Day of the week with Monday first: 0 = Monday ... 6 = Sunday.
+// Date.UTC again, so the time zone can't move the date to another day.
+export function weekdayIndex(date: ISODate): number {
+  const [year, month, day] = date.split('-').map(Number)
+  return (new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 6) % 7
+}

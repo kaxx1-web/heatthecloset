@@ -1,4 +1,4 @@
-import { daysBetween, todayISO } from './dates'
+import { addDays, daysBetween, todayISO } from './dates'
 import { CATEGORIES } from './types'
 import type { Category, ClosetData, HeatLevel, ISODate, Log, Piece } from './types'
 
@@ -206,4 +206,28 @@ export function rediscoveries(data: ClosetData): Rediscovery[] {
     if (found) result.push({ piece, date: found })
   }
   return result.sort((a, b) => b.date.localeCompare(a.date))
+}
+
+// How many days in a row you've logged, counting back from today. If today
+// isn't logged yet, the streak still counts up to yesterday (you have until
+// the end of the day to keep it going).
+export function currentStreak(logs: Log[], today: ISODate = todayISO()): number {
+  const logged = new Set(logs.map((log) => log.date))
+  let day = logged.has(today) ? today : addDays(today, -1)
+  let streak = 0
+  while (logged.has(day)) {
+    streak += 1
+    day = addDays(day, -1)
+  }
+  return streak
+}
+
+// The pieces added most recently, newest first. createdAt is only a day,
+// so pieces added on the same day keep the order they were added in.
+export function newestPieces(pieces: Piece[], count: number): Piece[] {
+  return pieces
+    .map((piece, index) => ({ piece, index }))
+    .sort((a, b) => b.piece.createdAt.localeCompare(a.piece.createdAt) || b.index - a.index)
+    .slice(0, count)
+    .map(({ piece }) => piece)
 }
