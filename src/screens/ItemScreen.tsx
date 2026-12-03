@@ -141,6 +141,12 @@ export default function ItemScreen({ data, piece, today, onChange, onPhotoChange
           <dt className="text-[14px] text-ink-soft">Times worn</dt>
           <dd className="text-[18px] font-bold text-ink">{timesLabel}</dd>
         </div>
+        {piece.boughtOn && (
+          <div className="surface flex flex-1 flex-col gap-0.5 rounded-[14px] border-[1.5px] border-[#e0e0e0] p-3">
+            <dt className="text-[14px] text-ink-soft">Bought</dt>
+            <dd className="text-[18px] font-bold text-ink">{formatDotDate(piece.boughtOn)}</dd>
+          </div>
+        )}
       </dl>
 
       <section aria-labelledby="goes-with" className="flex flex-col gap-2">

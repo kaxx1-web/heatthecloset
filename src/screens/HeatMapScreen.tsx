@@ -18,10 +18,12 @@ type Props = {
   profile: Profile
   today: ISODate
   onChange: (next: ClosetData) => void
+  // Saves a piece's photo (see App); false if it couldn't be saved.
+  onPhotoChange: (pieceId: string, photo: Blob) => Promise<boolean>
 }
 
 // Figma: "11 Heat map". Counts the pieces saved in your closet.
-export default function HeatMapScreen({ data, profile, today, onChange }: Props) {
+export default function HeatMapScreen({ data, profile, today, onChange, onPhotoChange }: Props) {
   const day = dayNumber(profile.startDate, today)
   const sheetRef = useRef<HTMLDialogElement>(null)
   // The "how this works" tip on the locked screen, shown until closed once.
@@ -39,10 +41,11 @@ export default function HeatMapScreen({ data, profile, today, onChange }: Props)
         dialogRef={sheetRef}
         existingNames={data.pieces.map((p) => p.name)}
         offerWornToday
-        onAdd={(name, category, wornToday) => {
-          const next = addPiece(data, name, category, today)
+        onAdd={({ name, category, boughtOn, photo, wornToday }) => {
+          const next = addPiece(data, name, category, today, boughtOn)
           const newPiece = next.pieces[next.pieces.length - 1]
           onChange(wornToday ? markWornToday(next, newPiece.id, today) : next)
+          if (photo) void onPhotoChange(newPiece.id, photo)
         }}
       />
     </>

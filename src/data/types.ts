@@ -24,6 +24,9 @@ export type Piece = {
   name: string
   category: Category
   createdAt: ISODate
+  // When it was bought, from the "Add a new piece" sheet. Optional (?)
+  // because older pieces, and pieces added from an outfit photo, don't have it.
+  boughtOn?: ISODate
 }
 
 // One outfit per day. No photo is stored, only which pieces were worn.

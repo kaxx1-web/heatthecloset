@@ -215,6 +215,7 @@ export default function App() {
               photo={photo}
               onChange={update}
               onSaved={finishLogging}
+              onPhotoChange={changePiecePhoto}
             />
           ) : screen === 'item' && itemPiece ? (
             <ItemScreen
@@ -242,7 +243,13 @@ export default function App() {
           {screen === 'heatmap' && heatCategory && dayNumber(profile.startDate, today) >= CHALLENGE_DAYS ? (
             <HeatCategoryScreen data={data} category={heatCategory} today={today} />
           ) : screen === 'heatmap' ? (
-            <HeatMapScreen data={data} profile={profile} today={today} onChange={update} />
+            <HeatMapScreen
+              data={data}
+              profile={profile}
+              today={today}
+              onChange={update}
+              onPhotoChange={changePiecePhoto}
+            />
           ) : screen === 'profile' ? (
             <ProfileScreen
               data={data}

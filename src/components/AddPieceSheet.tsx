@@ -1,18 +1,28 @@
-import { useState } from 'react'
-import type { FormEvent, RefObject } from 'react'
+import { useEffect, useState } from 'react'
+import type { ChangeEvent, FormEvent, RefObject } from 'react'
 import closeIcon from '../assets/figma/close.svg'
+import { todayISO } from '../data/dates'
+import { preparePhoto } from '../data/photos'
 import { CATEGORIES } from '../data/types'
-import type { Category } from '../data/types'
+import type { Category, ISODate } from '../data/types'
 import GarmentIcon from './GarmentIcon'
 import SpellingSuggestions from './SpellingSuggestions'
 import { onboardingOutline, onboardingPrimary } from './ui'
+
+// Everything filled in on the sheet for one piece.
+export type NewPiece = {
+  name: string
+  category: Category
+  boughtOn: ISODate
+  photo: Blob | null // already shrunk to a small square JPEG
+  wornToday: boolean // only ever true when offerWornToday is set
+}
 
 type Props = {
   dialogRef: RefObject<HTMLDialogElement | null>
   // Names already in the closet: their words count as spelled correctly.
   existingNames: string[]
-  // wornToday is only ever true when offerWornToday is set.
-  onAdd: (name: string, category: Category, wornToday: boolean) => void
+  onAdd: (piece: NewPiece) => void
   // Show the "I'm wearing it today" checkbox. Off where adding a piece
   // already means you're wearing it (the logging screens).
   offerWornToday?: boolean
@@ -30,26 +40,71 @@ export function openAddPieceSheet(dialogRef: RefObject<HTMLDialogElement | null>
 // trapping and the dimmed backdrop for free.
 //
 // It stays open after each piece, so you can add several in a row: each
-// one is saved straight away, the name field clears, and the category and
-// "wearing it today" choice carry over. "Done" (or ✕ / Esc) closes it.
+// one is saved straight away, the name and photo clear, and the category,
+// date bought and "wearing it today" choice carry over. "Done" (or ✕ / Esc)
+// closes it.
 export default function AddPieceSheet({ dialogRef, existingNames, onAdd, offerWornToday = false }: Props) {
   const [name, setName] = useState('')
   const [category, setCategory] = useState<Category>('Top')
   const [error, setError] = useState('')
+  const [boughtOn, setBoughtOn] = useState('')
+  const [dateError, setDateError] = useState('')
+  // The chosen photo (optional), plus a temporary URL to preview it.
+  const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null)
+  const [photoMessage, setPhotoMessage] = useState('')
+  const [preparing, setPreparing] = useState(false)
   const [wornToday, setWornToday] = useState(false)
   // Names added since the sheet opened, shown as "Added: …".
   const [added, setAdded] = useState<string[]>([])
+  const today = todayISO()
+
+  // Free the preview URL once it's replaced or the sheet is reset.
+  const photoUrl = photo?.url
+  useEffect(() => {
+    if (!photoUrl) return
+    return () => URL.revokeObjectURL(photoUrl)
+  }, [photoUrl])
+
+  // The file input's change event: shrink the photo before keeping it.
+  async function choosePhoto(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = '' // so picking the same file again still fires
+    if (!file) return
+    setPreparing(true)
+    setPhotoMessage('')
+    try {
+      const blob = await preparePhoto(file)
+      setPhoto({ blob, url: URL.createObjectURL(blob) })
+    } catch {
+      setPhotoMessage('That file couldn’t be opened as a photo. Try a JPEG or PNG.')
+    } finally {
+      setPreparing(false)
+    }
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (name.trim() === '') {
-      setError('Give this piece a name.')
-      document.getElementById('add-piece-name')?.focus()
+    const nameError = name.trim() === '' ? 'Give this piece a name.' : ''
+    const boughtError =
+      boughtOn === '' ? 'Add the date you bought it.' : boughtOn > today ? 'That date hasn’t happened yet.' : ''
+    setError(nameError)
+    setDateError(boughtError)
+    // Focus the first field that needs fixing.
+    if (nameError || boughtError) {
+      document.getElementById(nameError ? 'add-piece-name' : 'add-piece-bought')?.focus()
       return
     }
-    onAdd(name.trim(), category, offerWornToday && wornToday)
+    onAdd({
+      name: name.trim(),
+      category,
+      boughtOn,
+      photo: photo?.blob ?? null,
+      wornToday: offerWornToday && wornToday,
+    })
     setAdded((current) => [...current, name.trim()])
     setName('')
+    setPhoto(null)
+    setPhotoMessage('')
     // Ready for the next one.
     document.getElementById('add-piece-name')?.focus()
   }
@@ -58,6 +113,10 @@ export default function AddPieceSheet({ dialogRef, existingNames, onAdd, offerWo
   function handleClose() {
     setError('')
     setName('')
+    setBoughtOn('')
+    setDateError('')
+    setPhoto(null)
+    setPhotoMessage('')
     setAdded([])
     setWornToday(false)
   }
@@ -111,13 +170,46 @@ export default function AddPieceSheet({ dialogRef, existingNames, onAdd, offerWo
           )}
         </div>
 
+        {/* Photo (optional). Without one, the tile shows a stock picture
+            matching the name and category. */}
         <div className="flex items-center gap-3">
-          <div className="flex size-20 shrink-0 items-center justify-center rounded-xl bg-fog">
-            <GarmentIcon category={category} name={name} size={68} />
+          <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-fog">
+            {photo ? (
+              <img src={photo.url} width={80} height={80} alt="Your photo of this piece" className="size-full object-cover" />
+            ) : (
+              <GarmentIcon category={category} name={name} size={68} />
+            )}
           </div>
-          <p className="flex-1 text-sm leading-[1.4] text-ink-soft">
-            You only do this once. Next time it’s one tap.
-          </p>
+          <div className="flex flex-1 flex-col items-start">
+            {/* The label works as the button: tapping it opens the camera or
+                photo library. has-focus-visible shows the keyboard focus
+                of the hidden input on the label. */}
+            <label
+              className={`relative flex min-h-11 cursor-pointer items-center text-sm font-semibold text-ink underline underline-offset-4 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue-700 ${preparing ? 'pointer-events-none text-ink-soft' : ''}`}
+            >
+              {preparing ? 'Adding photo…' : photo ? 'Change photo' : 'Add a photo (optional)'}
+              <input
+                type="file"
+                accept="image/*"
+                onChange={choosePhoto}
+                disabled={preparing}
+                aria-describedby="add-piece-photo-message"
+                className="sr-only"
+              />
+            </label>
+            {photo && !preparing && (
+              <button
+                type="button"
+                onClick={() => setPhoto(null)}
+                className="flex min-h-11 items-center text-sm font-semibold text-ink-soft underline underline-offset-4"
+              >
+                Remove photo
+              </button>
+            )}
+            <p id="add-piece-photo-message" role="alert" className="text-sm font-medium text-red-700">
+              {photoMessage}
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -133,6 +225,7 @@ export default function AddPieceSheet({ dialogRef, existingNames, onAdd, offerWo
             }}
             placeholder="e.g. Suede sneakers"
             maxLength={60}
+            required
             enterKeyHint="done"
             spellCheck
             aria-invalid={error ? true : undefined}
@@ -150,6 +243,30 @@ export default function AddPieceSheet({ dialogRef, existingNames, onAdd, offerWo
           />
           <p id="add-piece-error" role="alert" className="text-sm font-medium text-red-700">
             {error}
+          </p>
+        </div>
+
+        {/* A native date picker; max stops dates in the future. */}
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="add-piece-bought" className="text-sm leading-[1.4] font-semibold">
+            Date bought
+          </label>
+          <input
+            id="add-piece-bought"
+            type="date"
+            value={boughtOn}
+            max={today}
+            required
+            onChange={(e) => {
+              setBoughtOn(e.target.value)
+              setDateError('')
+            }}
+            aria-invalid={dateError ? true : undefined}
+            aria-describedby="add-piece-bought-error"
+            className="h-12 w-full rounded-xl border-[1.5px] border-[#d6d6d6] bg-white px-3.5 text-base font-medium"
+          />
+          <p id="add-piece-bought-error" role="alert" className="text-sm font-medium text-red-700">
+            {dateError}
           </p>
         </div>
 

@@ -14,7 +14,8 @@ import { CATEGORIES } from '../data/types'
 import type { Category, ClosetData, ISODate } from '../data/types'
 
 // The confirm screen on later days (Figma 05 layout): your saved pieces as
-// tappable chips, with today's suggestions already selected.
+// tappable chips. With a photo, today's suggestions start selected; without
+// one ("In a rush?"), nothing is selected and you pick it all yourself.
 //
 // With a photo, the on-device outfit AI looks at it, and the pieces it
 // recognises from your closet get selected (see ai/matchPieces.ts). Things
@@ -52,16 +53,19 @@ type Props = {
   photo: { blob: Blob; url: string } | null
   onChange: (next: ClosetData) => void
   onSaved: () => void
+  // Saves a piece's photo (see App); false if it couldn't be saved.
+  onPhotoChange: (pieceId: string, photo: Blob) => Promise<boolean>
 }
 
-export default function PickPiecesScreen({ data, today, day, photo, onChange, onSaved }: Props) {
+export default function PickPiecesScreen({ data, today, day, photo, onChange, onSaved, onPhotoChange }: Props) {
   const todaysLog = data.logs.find((log) => log.date === today)
   const sheetRef = useRef<HTMLDialogElement>(null)
 
-  // Editing today again? Start from what was saved. Otherwise pre-select
-  // the most-worn piece in each category. (Runs only on the first render.)
+  // Editing today again? Start from what was saved. With a photo,
+  // pre-select the most-worn piece in each category until the AI answers.
+  // Without one, start with nothing selected. (Runs only on the first render.)
   const [selected, setSelected] = useState<string[]>(
-    () => todaysLog?.pieceIds ?? suggestPieces(data.pieces, data.logs, today),
+    () => todaysLog?.pieceIds ?? (photo ? suggestPieces(data.pieces, data.logs, today) : []),
   )
   const [error, setError] = useState('')
   const [ai, setAi] = useState<AiStatus>(photo ? { status: 'starting' } : { status: 'off' })
@@ -110,11 +114,12 @@ export default function PickPiecesScreen({ data, today, day, photo, onChange, on
     )
   }
 
-  function handleAdd(name: string, category: Category) {
-    const next = addPiece(data, name, category, today)
+  function handleAdd(name: string, category: Category, boughtOn?: ISODate, piecePhoto?: Blob | null) {
+    const next = addPiece(data, name, category, today, boughtOn)
     onChange(next)
     // They're wearing it, so select the new piece straight away.
     const newPiece = next.pieces[next.pieces.length - 1]
+    if (piecePhoto) void onPhotoChange(newPiece.id, piecePhoto)
     touched.current = true
     setSelected((current) => [...current, newPiece.id])
     setError('')
@@ -150,9 +155,7 @@ export default function PickPiecesScreen({ data, today, day, photo, onChange, on
           note={
             todaysLog
               ? 'Here’s what you saved today. Tap a piece to add or remove it.'
-              : photo
-                ? 'We select the pieces we spot in your photo. Tap a piece to add or remove it.'
-                : 'We picked your most-worn piece in each category. Tap a piece to add or remove it.'
+              : 'We select the pieces we spot in your photo. Tap a piece to add or remove it.'
           }
         />
 
@@ -228,7 +231,11 @@ export default function PickPiecesScreen({ data, today, day, photo, onChange, on
         </button>
       </form>
 
-      <AddPieceSheet dialogRef={sheetRef} existingNames={data.pieces.map((p) => p.name)} onAdd={handleAdd} />
+      <AddPieceSheet
+        dialogRef={sheetRef}
+        existingNames={data.pieces.map((p) => p.name)}
+        onAdd={(piece) => handleAdd(piece.name, piece.category, piece.boughtOn, piece.photo)}
+      />
     </div>
   )
 }

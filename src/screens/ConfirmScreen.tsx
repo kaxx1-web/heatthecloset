@@ -166,11 +166,7 @@ export default function ConfirmScreen({ data, profile, today, day, photo, onChan
       <ConfirmHeader
         showDots
         photoUrl={photo?.url ?? null}
-        note={
-          photo
-            ? 'We suggested these from your photo. Check each one and fix anything that’s wrong.'
-            : 'No photo this time, so add what you’re wearing below.'
-        }
+        note="We suggested these from your photo. Check each one and fix anything that’s wrong."
       />
 
       <AiStatusBox ai={ai} message={aiMessage(ai)} />

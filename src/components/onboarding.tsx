@@ -1,5 +1,4 @@
 import chevronLeft from '../assets/figma/chevron-left.svg'
-import photoPlaceholder from '../assets/figma/photo-placeholder.svg'
 import plusIcon from '../assets/figma/plus.svg'
 import { routeHref } from '../navigation'
 
@@ -47,6 +46,11 @@ export function BackLink({ href, label, historyBack = false }: { href: string; l
 
 // The top of the "This is what you're wearing" screen (Figma 05), shared by
 // day 1 (name your pieces) and later days (pick from your pieces).
+//
+// Logging without a photo ("In a rush?") skips the title, the note and the
+// photo thumbnail, so the pieces come first. The title stays for screen
+// readers (sr-only): it names the page, and keyboard focus lands on it
+// after navigating.
 export function ConfirmHeader({
   showDots,
   photoUrl,
@@ -56,6 +60,17 @@ export function ConfirmHeader({
   photoUrl: string | null
   note: string
 }) {
+  if (!photoUrl) {
+    return (
+      <>
+        <BackLink href={routeHref('photo')} label="Back" />
+        {showDots && <StepDots active={3} />}
+        <h1 tabIndex={-1} className="sr-only">
+          What you’re wearing today
+        </h1>
+      </>
+    )
+  }
   return (
     <>
       <BackLink href={routeHref('photo')} label="Retake" />
@@ -65,11 +80,7 @@ export function ConfirmHeader({
       </h1>
       <div className="flex items-center gap-3">
         <div className="flex h-20 w-[60px] shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-fog">
-          {photoUrl ? (
-            <img src={photoUrl} alt="Your outfit photo" className="size-full object-cover" />
-          ) : (
-            <img src={photoPlaceholder} width={24} height={24} alt="" />
-          )}
+          <img src={photoUrl} alt="Your outfit photo" className="size-full object-cover" />
         </div>
         <p className="flex-1 text-[16px] leading-[1.4] text-ink-soft">{note}</p>
       </div>

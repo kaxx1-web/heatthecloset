@@ -86,12 +86,14 @@ export function addPiece(
   name: string,
   category: Category,
   today: ISODate = todayISO(),
+  boughtOn?: ISODate,
 ): ClosetData {
   const piece: Piece = {
     id: crypto.randomUUID(), // a built-in random unique id
     name: name.trim(),
     category,
     createdAt: today,
+    ...(boughtOn ? { boughtOn } : {}),
   }
   return { ...data, pieces: [...data.pieces, piece] }
 }
