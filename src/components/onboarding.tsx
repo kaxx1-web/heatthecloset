@@ -83,7 +83,7 @@ export function DashedAddButton({ label, onClick }: { label: string; onClick: ()
     <button
       type="button"
       onClick={onClick}
-      className="flex h-12 shrink-0 items-center gap-2 rounded-[14px] border-[1.5px] border-dashed border-[#9a9a9a] px-3.5 text-[16px] font-semibold text-ink"
+      className="flex h-12 shrink-0 items-center gap-2 surface rounded-[14px] px-3.5 text-[16px] font-semibold text-ink hover:bg-white"
     >
       <img src={plusIcon} width={20} height={20} alt="" className="page-icon" />
       {label}

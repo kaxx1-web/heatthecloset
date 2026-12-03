@@ -41,7 +41,7 @@ export default function HeatCategoryScreen({ data, category, today }: Props) {
           <li key={piece.id}>
             <a
               href={routeHref('item', piece.id)}
-              className="flex items-center gap-2.5 rounded-[14px] border-[1.5px] border-[#e0e0e0] bg-white px-2.5 py-2 hover:bg-[#fafafa]"
+              className="flex items-center gap-2.5 rounded-[14px] bg-white px-2.5 py-2 hover:bg-[#fafafa]"
             >
               {/* The tile color shows the heat level; the text says it too. */}
               <div className={`flex size-16 shrink-0 items-center justify-center rounded-xl ${HEAT[level].bg}`}>

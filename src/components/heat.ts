@@ -1,13 +1,13 @@
 import { CHALLENGE_DAYS, heatLevel, lastWorn, timesWorn } from '../data/stats'
 import type { Category, HeatLevel, ISODate, Log, Piece } from '../data/types'
 
-// Heat map colors from Figma 11. The darkest color (rust) marks the pieces
-// that need attention: not worn in the last 30 days.
+// Heat map colors: the more a piece is worn, the darker it gets. Pieces not
+// worn in the last 30 days are white, so the closet's "cold" spots look empty.
 export const HEAT: Record<HeatLevel, { label: string; bg: string; text: string }> = {
-  hot: { label: 'Worn 3+ times', bg: 'bg-peach', text: 'text-ink' },
-  warm: { label: 'Once or twice', bg: 'bg-apricot', text: 'text-ink' },
   // White text on rust: black on rust is too low-contrast for small text.
-  cold: { label: 'Not worn', bg: 'bg-rust', text: 'text-white' },
+  hot: { label: 'Worn 3+ times', bg: 'bg-rust', text: 'text-white' },
+  warm: { label: 'Once or twice', bg: 'bg-apricot', text: 'text-ink' },
+  cold: { label: 'Not worn', bg: 'bg-white', text: 'text-ink' },
 }
 
 // Bar segments go from most worn to not worn, left to right.

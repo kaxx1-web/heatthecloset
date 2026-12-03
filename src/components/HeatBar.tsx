@@ -8,7 +8,7 @@ import { HEAT, HEAT_ORDER } from './heat'
 export default function HeatBar({ counts }: { counts: Record<HeatLevel, number> }) {
   return (
     <>
-      <div aria-hidden="true" className="flex h-3 w-full gap-0.5 overflow-hidden rounded-md">
+      <div aria-hidden="true" className="flex h-3 w-full gap-0.5 overflow-hidden rounded-md bg-fog">
         {HEAT_ORDER.filter((level) => counts[level] > 0).map((level) => (
           <div key={level} style={{ flexGrow: counts[level] }} className={`basis-0 ${HEAT[level].bg}`} />
         ))}

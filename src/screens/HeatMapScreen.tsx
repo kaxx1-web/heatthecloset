@@ -110,25 +110,16 @@ export default function HeatMapScreen({ data, profile, today, onChange }: Props)
     .filter((group) => group.total > 0)
     .sort((a, b) => b.counts.cold / b.total - a.counts.cold / a.total || b.total - a.total)
 
-  const notWorn = groups.reduce((sum, g) => sum + g.counts.cold, 0)
-
   return (
     <div className="flex flex-col gap-4 px-5 pt-19 pb-4">
       <h1 tabIndex={-1} className="text-[29px] leading-[1.15] font-extrabold text-ink">
         Closet heat
       </h1>
-      <div className="flex flex-col gap-0.5 leading-[1.4] text-ink-soft">
-        <p className="text-base">
-          {notWorn} of {data.pieces.length} pieces not worn in the last 30 days
-        </p>
-        <p className="text-[14px]">Pieces show up here once you’ve logged or added them</p>
-      </div>
-
       {/* Legend: a list, so screen readers say "list, 3 items". */}
       <ul className="flex flex-wrap gap-x-4 gap-y-1">
         {HEAT_ORDER.map((level) => (
           <li key={level} className="flex items-center gap-1.5 text-[14px] leading-[1.4] text-ink">
-            <span aria-hidden="true" className={`size-3.5 rounded border border-[#d9d9d9] ${HEAT[level].bg}`} />
+            <span aria-hidden="true" className={`size-3.5 rounded ${HEAT[level].bg}`} />
             {HEAT[level].label}
           </li>
         ))}
@@ -144,7 +135,7 @@ export default function HeatMapScreen({ data, profile, today, onChange }: Props)
             <li key={category} className="odd:last:col-span-2">
               <a
                 href={routeHref('heatmap', category)}
-                className="surface flex h-full flex-col gap-2.5 rounded-2xl border-[1.5px] border-[#e0e0e0] p-3 hover:bg-white"
+                className="surface flex h-full flex-col gap-2.5 rounded-2xl p-3 hover:bg-white"
               >
                 <div className="flex items-center gap-2">
                   <GarmentIcon category={category} size={48} />
