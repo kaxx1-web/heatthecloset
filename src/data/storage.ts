@@ -32,9 +32,31 @@ export function saveData(data: ClosetData): boolean {
   }
 }
 
+// "Seen it" flags for one-time tips, e.g. the heat map tip. Kept apart
+// from the closet data: losing one only means the tip shows again.
+const TIP_KEY = 'closet-map:dismissed-tips'
+
+export function isTipDismissed(tip: string): boolean {
+  try {
+    return (localStorage.getItem(TIP_KEY) ?? '').split(',').includes(tip)
+  } catch {
+    return false
+  }
+}
+
+export function dismissTip(tip: string): void {
+  try {
+    const tips = (localStorage.getItem(TIP_KEY) ?? '').split(',').filter(Boolean)
+    localStorage.setItem(TIP_KEY, [...tips, tip].join(','))
+  } catch {
+    // Can't save: the tip just shows again next time.
+  }
+}
+
 export function clearData(): void {
   try {
     localStorage.removeItem(STORAGE_KEY)
+    localStorage.removeItem(TIP_KEY) // a fresh start shows the tips again
   } catch {
     // Nothing to do. If we can't access storage, there's nothing to clear.
   }

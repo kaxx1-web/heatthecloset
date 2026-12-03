@@ -6,7 +6,7 @@ import imageIcon from '../assets/figma/image.svg'
 import ConfirmDialog, { openConfirmDialog } from '../components/ConfirmDialog'
 import GarmentIcon from '../components/GarmentIcon'
 import type { DemoDay } from '../data/demo'
-import { daysBetween, formatShortDate } from '../data/dates'
+import { daysBetween, formatDotDate } from '../data/dates'
 import { CHALLENGE_DAYS, FORGOTTEN_DAYS, dayNumber, rediscoveries, timesWorn } from '../data/stats'
 import type { ClosetData, ISODate, Profile } from '../data/types'
 import { routeHref } from '../navigation'
@@ -124,11 +124,11 @@ export default function ProfileScreen({ data, profile, today, onLoadDemo, onRese
             {rediscovered.slice(0, 3).map(({ piece, date }) => (
               <li key={piece.id} className="min-w-0 flex-1">
                 <a href={routeHref('item', piece.id)} className="flex flex-col gap-1 rounded-xl">
-                  <div className="flex h-[62px] items-center justify-center rounded-xl bg-peach">
-                    <GarmentIcon category={piece.category} name={piece.name} size={32} pieceId={piece.id} />
+                  <div className="flex h-[100px] items-center justify-center rounded-xl bg-peach">
+                    <GarmentIcon category={piece.category} name={piece.name} size={88} pieceId={piece.id} />
                   </div>
                   <span className="text-[14px] leading-[1.4] font-bold text-ink">{piece.name}</span>
-                  <span className="text-xs leading-[1.4] text-ink-soft">worn again {formatShortDate(date)}</span>
+                  <span className="text-xs leading-[1.4] text-ink-soft">worn again {formatDotDate(date)}</span>
                 </a>
               </li>
             ))}

@@ -5,13 +5,17 @@ import { CATEGORIES } from '../data/types'
 import type { Category } from '../data/types'
 import GarmentIcon from './GarmentIcon'
 import SpellingSuggestions from './SpellingSuggestions'
-import { onboardingPrimary } from './ui'
+import { onboardingOutline, onboardingPrimary } from './ui'
 
 type Props = {
   dialogRef: RefObject<HTMLDialogElement | null>
   // Names already in the closet: their words count as spelled correctly.
   existingNames: string[]
-  onAdd: (name: string, category: Category) => void
+  // wornToday is only ever true when offerWornToday is set.
+  onAdd: (name: string, category: Category, wornToday: boolean) => void
+  // Show the "I'm wearing it today" checkbox. Off where adding a piece
+  // already means you're wearing it (the logging screens).
+  offerWornToday?: boolean
 }
 
 // Opens the sheet and puts the cursor in the name field. (When a dialog
@@ -24,10 +28,17 @@ export function openAddPieceSheet(dialogRef: RefObject<HTMLDialogElement | null>
 // Figma: "09 Add a new piece". A bottom sheet: a modal <dialog> pinned to
 // the bottom of the screen (mt-auto mb-0), so it gets Esc-to-close, focus
 // trapping and the dimmed backdrop for free.
-export default function AddPieceSheet({ dialogRef, existingNames, onAdd }: Props) {
+//
+// It stays open after each piece, so you can add several in a row: each
+// one is saved straight away, the name field clears, and the category and
+// "wearing it today" choice carry over. "Done" (or ✕ / Esc) closes it.
+export default function AddPieceSheet({ dialogRef, existingNames, onAdd, offerWornToday = false }: Props) {
   const [name, setName] = useState('')
   const [category, setCategory] = useState<Category>('Top')
   const [error, setError] = useState('')
+  const [wornToday, setWornToday] = useState(false)
+  // Names added since the sheet opened, shown as "Added: …".
+  const [added, setAdded] = useState<string[]>([])
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -36,16 +47,28 @@ export default function AddPieceSheet({ dialogRef, existingNames, onAdd }: Props
       document.getElementById('add-piece-name')?.focus()
       return
     }
-    onAdd(name.trim(), category)
+    onAdd(name.trim(), category, offerWornToday && wornToday)
+    setAdded((current) => [...current, name.trim()])
     setName('')
-    dialogRef.current?.close()
+    // Ready for the next one.
+    document.getElementById('add-piece-name')?.focus()
   }
+
+  // Start fresh next time it opens.
+  function handleClose() {
+    setError('')
+    setName('')
+    setAdded([])
+    setWornToday(false)
+  }
+
+  const close = () => dialogRef.current?.close()
 
   return (
     <dialog
       ref={dialogRef}
       aria-labelledby="add-piece-title"
-      onClose={() => setError('')}
+      onClose={handleClose}
       data-sheet
       className="mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-[440px] overflow-y-auto rounded-t-3xl bg-white px-5 pt-3 pb-7 text-ink"
     >
@@ -61,7 +84,7 @@ export default function AddPieceSheet({ dialogRef, existingNames, onAdd }: Props
           </h2>
           <button
             type="button"
-            onClick={() => dialogRef.current?.close()}
+            onClick={close}
             className="flex size-11 shrink-0 items-center justify-center rounded-full bg-fog"
           >
             <img src={closeIcon} width={20} height={20} alt="" />
@@ -69,9 +92,28 @@ export default function AddPieceSheet({ dialogRef, existingNames, onAdd }: Props
           </button>
         </div>
 
+        {/* What's been added so far. role="status" makes screen readers
+            announce each new piece without moving focus. */}
+        <div role="status" className={added.length === 0 ? 'sr-only' : 'flex flex-col gap-1.5'}>
+          {added.length > 0 && (
+            <>
+              <p className="text-sm leading-[1.4] font-semibold">
+                Added {added.length} {added.length === 1 ? 'piece' : 'pieces'}
+              </p>
+              <ul className="flex flex-wrap gap-1.5">
+                {added.map((n, i) => (
+                  <li key={i} className="flex h-8 items-center gap-1 rounded-2xl bg-peach px-3 text-sm font-semibold">
+                    <span aria-hidden="true">✓</span> {n}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+
         <div className="flex items-center gap-3">
-          <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-fog">
-            <GarmentIcon category={category} name={name} size={36} />
+          <div className="flex size-20 shrink-0 items-center justify-center rounded-xl bg-fog">
+            <GarmentIcon category={category} name={name} size={68} />
           </div>
           <p className="flex-1 text-sm leading-[1.4] text-ink-soft">
             You only do this once. Next time it’s one tap.
@@ -135,9 +177,31 @@ export default function AddPieceSheet({ dialogRef, existingNames, onAdd }: Props
           </div>
         </fieldset>
 
-        <button type="submit" className={onboardingPrimary}>
-          Add piece
-        </button>
+        {offerWornToday && (
+          <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl bg-fog px-3.5 py-2.5">
+            <input
+              type="checkbox"
+              checked={wornToday}
+              onChange={(e) => setWornToday(e.target.checked)}
+              className="size-5 shrink-0 accent-ink"
+            />
+            <span className="flex flex-col leading-[1.4]">
+              <span className="text-sm font-semibold">I’m wearing it today</span>
+              <span className="text-xs text-ink-soft">Adds it to today’s outfit log too.</span>
+            </span>
+          </label>
+        )}
+
+        <div className="flex flex-col gap-2.5">
+          <button type="submit" className={onboardingPrimary}>
+            {offerWornToday && wornToday ? 'Add and log as worn' : added.length > 0 ? 'Add another' : 'Add piece'}
+          </button>
+          {added.length > 0 && (
+            <button type="button" onClick={close} className={onboardingOutline}>
+              Done
+            </button>
+          )}
+        </div>
       </form>
     </dialog>
   )

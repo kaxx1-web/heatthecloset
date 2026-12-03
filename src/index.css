@@ -24,7 +24,7 @@
   --color-night: #161616; /* camera screen background */
   --color-paper: #f1f0ec; /* text on the camera screen */
   --color-ash: #cfcfcb; /* secondary text on the camera screen */
-  --color-espresso: #2a1f18; /* app background, under the glowing blobs */
+  --color-cream: #fdf7f0; /* app background, under the soft blobs */
 }
 
 :root {
@@ -88,8 +88,8 @@
   }
 }
 
-/* The app background: glowing yellow and orange blobs drifting slowly over
-   a warm dark brown, with a faint film grain. Our own CSS, modelled on the look
+/* The app background: soft yellow and peach blobs drifting slowly over
+   a light warm cream, with a faint film grain. Our own CSS, modelled on the look
    and default settings of Framer's "Gradient Motion Background": 3 organic
    blobs, 60–90% of the frame, blurred about 120px, blended with "screen",
    drifting on a roughly 15-second cycle. */
@@ -105,9 +105,8 @@
     z-index: -1;
     overflow: hidden;
     pointer-events: none;
-    /* A soft warm dark brown rather than near-black, so the screen feels
-       less heavy. */
-    background: var(--color-espresso);
+    /* A light warm cream, so the background stays calm behind the cards. */
+    background: var(--color-cream);
     isolation: isolate; /* keeps the blend modes inside this layer */
     container-type: size;
   }
@@ -118,36 +117,32 @@
     border-radius: 50% 45% 55% 50% / 50% 55% 45% 50%;
     background: var(--blob);
     filter: blur(min(120px, 24cqw));
-    /* "screen" makes overlapping colors glow brighter, like light. */
-    mix-blend-mode: screen;
-    /* Each blob's strength is set below. They're tuned so white text on
-       top stays readable: the softer #f5f1ec text gets at least 4.6:1 at
-       the brightest spot of any one blob (4.5:1 is the minimum). */
+    /* Each blob's strength is set below. They're pale pastels at low
+       strength, so dark text on top stays easily readable. */
     opacity: var(--strength);
   }
-  /* A small golden highlight in the top corner. Golden yellow (rather than
-     lemon) stays warm instead of turning olive when it's dimmed. */
+  /* A small butter-yellow highlight in the top corner. */
   .gradient-bg__blob:nth-child(1) {
-    --blob: #ffb800;
-    --strength: 0.45;
+    --blob: #ffe39a;
+    --strength: 0.6;
     width: 60cqw;
     height: 28cqh;
     top: -8cqh;
     left: -14cqw;
   }
-  /* The main, vivid orange glow. */
+  /* The main, soft apricot glow. */
   .gradient-bg__blob:nth-child(2) {
-    --blob: #ff6a00;
+    --blob: #ffc79e;
     --strength: 0.55;
     width: 100cqw;
     height: 52cqh;
     top: 24cqh;
     right: -32cqw;
   }
-  /* A red-orange glow lower down for depth. */
+  /* A pale peach-pink glow lower down for depth. */
   .gradient-bg__blob:nth-child(3) {
-    --blob: #ff4d00;
-    --strength: 0.54;
+    --blob: #ffb8a0;
+    --strength: 0.45;
     width: 85cqw;
     height: 42cqh;
     bottom: -14cqh;
@@ -177,8 +172,8 @@
     content: '';
     position: absolute;
     inset: 0;
-    opacity: 0.12;
-    mix-blend-mode: overlay;
+    opacity: 0.06;
+    mix-blend-mode: multiply;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
@@ -191,7 +186,7 @@
     /* Match the page behind the app too (seen when you pull past the top
        or bottom of the page on a phone), so it's never a flash of white. */
     body {
-      background: var(--color-espresso);
+      background: var(--color-cream);
     }
   }
 
@@ -211,42 +206,6 @@
   100% {
     transform: translate(-10cqw, 10cqh) scale(0.95) rotate(-15deg);
   }
-}
-
-/* Light text on the dark background.
-   Every component colors its text with "ink" (text-ink, text-ink-soft).
-   Inside the app (#root) ink becomes white, and light surfaces (cards,
-   dialogs, inputs, colored tiles) switch it back to near-black for whatever
-   is inside them. So the same class gives the right color in both places.
-   They're in the base layer, so a component's own text color (e.g. a
-   selected chip's has-checked:text-white) still wins. */
-@layer base {
-  #root {
-    --color-ink: #ffffff;
-    --color-ink-soft: #f5f1ec;
-    color: var(--color-ink);
-  }
-  #root :where(.surface, .bg-white, .bg-fog, .bg-peach, .bg-apricot, .bg-paper, dialog) {
-    --color-ink: #111111;
-    --color-ink-soft: #444444;
-    color: var(--color-ink);
-  }
-}
-
-/* The rules below aren't in a layer, so they beat Tailwind classes. */
-
-/* Black buttons and chips (bg-ink) would disappear on black, so on the
-   dark background they turn white with black text, and their white icons
-   turn black. Inside a light card they stay black. */
-#root .bg-ink:not(:where(.surface, .bg-white, dialog) *) {
-  color: #111111;
-}
-#root .bg-ink:not(:where(.surface, .bg-white, dialog) *):hover {
-  background-color: #e7e5e4;
-}
-#root .bg-ink:not(:where(.surface, .bg-white, dialog) *) img,
-#root .page-icon:not(:where(.surface, .bg-white, dialog) *) {
-  filter: invert(1);
 }
 
 /* Stop scrolling inside or over a modal dialog from scrolling the page
@@ -290,7 +249,7 @@ dialog::backdrop {
        page, which only made sense when the app filled the window.) */
     body,
     body:has([data-dark-screen]) {
-      background: #120d0a;
+      background: #f3e7da;
     }
 
     /* The desk the phone sits on: fills the window. The gradient is here,
@@ -303,7 +262,7 @@ dialog::backdrop {
       position: fixed;
       inset: 0;
       overflow: hidden;
-      background: radial-gradient(ellipse at 50% 40%, #3a2a1f, #120d0a 70%);
+      background: radial-gradient(ellipse at 50% 40%, #fffaf4, #f3e7da 70%);
     }
 
     /* The aluminium frame, in Cosmic Orange to match the app's colors.
@@ -323,8 +282,8 @@ dialog::backdrop {
       background: linear-gradient(135deg, #f3b07a 0%, #d8692b 30%, #f0a067 55%, #b9531c 80%, #e48a4e 100%);
       box-shadow:
         inset 0 0 0 1px rgb(255 255 255 / 0.35),
-        0 0 0 1px rgb(0 0 0 / 0.4),
-        0 40px 90px rgb(0 0 0 / 0.55);
+        0 0 0 1px rgb(0 0 0 / 0.15),
+        0 40px 90px rgb(120 70 30 / 0.25);
       transform: translate(-50%, -50%) scale(var(--device-scale, 1));
     }
 
@@ -351,7 +310,7 @@ dialog::backdrop {
          page behind it showed through on the bezel. clip-path clips it. */
       clip-path: inset(0 round 64px);
       contain: layout paint;
-      background: var(--color-espresso);
+      background: var(--color-cream);
     }
     .device__screen:has([data-dark-screen]) {
       background: var(--color-night);
@@ -376,7 +335,7 @@ dialog::backdrop {
 
     /* Status bar: time on the left of the Dynamic Island, icons on the
        right, over the top of the app (whose screens already leave ~52px
-       for it, as in the Figma frames). White, like iOS over a dark app. */
+       for it, as in the Figma frames). Dark, like iOS over a light app. */
     .device__status {
       display: grid;
       grid-template-columns: 1fr 126px 1fr;
@@ -386,10 +345,10 @@ dialog::backdrop {
       z-index: 30;
       height: 59px;
       padding-top: 2px;
-      color: white;
-      /* A dark fade behind it, so the time and icons stay readable when
-         white cards scroll up underneath. */
-      background: linear-gradient(to bottom, rgb(18 13 10 / 0.85) 55%, rgb(18 13 10 / 0));
+      color: #111111;
+      /* A cream fade behind it, so the time and icons stay readable when
+         cards scroll up underneath. */
+      background: linear-gradient(to bottom, rgb(253 247 240 / 0.9) 55%, rgb(253 247 240 / 0));
       pointer-events: none;
     }
     .device__time {
@@ -412,7 +371,7 @@ dialog::backdrop {
       gap: 6px;
     }
 
-    /* The home indicator bar: white over the dark app, like iOS. */
+    /* The home indicator bar: dark over the light app, like iOS. */
     .device__home-indicator {
       display: block;
       position: absolute;
@@ -423,13 +382,17 @@ dialog::backdrop {
       height: 5px;
       margin-left: -75px;
       border-radius: 3px;
-      background: white;
+      background: #111111;
       pointer-events: none;
     }
-    /* Dark instead when the screen has the light tab bar at the bottom
-       (Home, Heat map, Profile). */
-    .device__screen:has(nav[aria-label="Main"]) .device__home-indicator {
-      background: #111111;
+    /* The camera screen stays dark, so its status bar and home indicator
+       turn white there. */
+    .device__screen:has([data-dark-screen]) .device__home-indicator {
+      background: white;
+    }
+    .device__screen:has([data-dark-screen]) .device__status {
+      color: white;
+      background: linear-gradient(to bottom, rgb(22 22 22 / 0.85) 55%, rgb(22 22 22 / 0));
     }
 
     /* Side buttons, sticking out 3px from the frame. */
@@ -479,19 +442,49 @@ dialog::backdrop {
      line them up with the phone screen (measured by PhoneFrame.tsx).
      The bottom sheet sits on the screen's bottom edge, with the screen's
      rounded corners. */
+  /* The phone is drawn scaled down to fit the window (--device-scale), but
+     dialogs live outside it, so they'd show at full size and look too big
+     next to the app. So each dialog is laid out at the phone's real size
+     and shrunk by the same scale. A transform doesn't change where the
+     dialog is placed, only how big it's drawn from its transform-origin. */
+  dialog:modal {
+    transform: scale(var(--device-scale, 1));
+  }
   dialog[data-sheet]:modal {
     position: fixed;
     inset: auto auto var(--screen-bottom-gap) var(--screen-left);
-    width: var(--screen-width);
+    /* The phone screen's real (unscaled) size: 440×956 points. */
+    width: 440px;
     max-width: none;
-    max-height: calc(var(--screen-height) * 0.92);
+    max-height: calc(956px * 0.92);
     margin: 0;
-    border-bottom-left-radius: var(--screen-radius);
-    border-bottom-right-radius: var(--screen-radius);
+    border-bottom-left-radius: 64px;
+    border-bottom-right-radius: 64px;
+    /* Shrink towards the screen's bottom-left corner, where it's pinned. */
+    transform-origin: bottom left;
   }
-  /* Centred dialogs are already over the phone (both are centred); just
-     keep them narrower than the screen when the phone is scaled down. */
+  /* Centred dialogs are already over the phone (both are centred); they
+     shrink towards their own centre, so they stay centred. */
   dialog:not([data-sheet]):modal {
-    max-width: min(382px, calc(var(--screen-width) - 32px));
+    max-width: 382px;
+  }
+}
+
+/* Balls in the closet build-up (components/ClosetBuildUp.tsx) pop in when
+   they first appear: when the screen opens, one after another, and when a
+   new piece is added. @starting-style gives the transition a starting
+   point on first render; browsers without it just show the balls. */
+@media (prefers-reduced-motion: no-preference) {
+  .closet-ball {
+    transition:
+      scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+      opacity 0.2s ease-out;
+    transition-delay: calc(min(var(--i, 0), 12) * 40ms);
+  }
+  @starting-style {
+    .closet-ball {
+      scale: 0;
+      opacity: 0;
+    }
   }
 }

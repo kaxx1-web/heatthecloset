@@ -185,8 +185,8 @@ export default function ConfirmScreen({ data, profile, today, day, photo, onChan
           >
             <legend className="sr-only">Piece {i + 1}</legend>
             <div className="flex items-center gap-3">
-              <div className="flex size-[52px] shrink-0 items-center justify-center rounded-[10px] bg-fog">
-                <GarmentIcon category={row.category} name={row.name} size={34} />
+              <div className="flex size-16 shrink-0 items-center justify-center rounded-[10px] bg-fog">
+                <GarmentIcon category={row.category} name={row.name} size={56} />
               </div>
 
               <div className="flex min-w-0 flex-1 gap-2">

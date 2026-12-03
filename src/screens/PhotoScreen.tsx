@@ -12,6 +12,8 @@ type Props = {
   // your 30 days". The "+" tab reuses this screen on later days.
   firstDay: boolean
   onPhoto: (photo: Blob) => void
+  // In a rush: go straight to picking pieces, with no photo.
+  onSkip: () => void
 }
 
 // intro    = the Figma frame: explains the step, camera is off
@@ -23,7 +25,7 @@ type Mode = 'intro' | 'starting' | 'live' | 'error'
 // Figma: "04 Day 1: photo of your outfit"
 // Two ways to add a photo: take one with the camera, or upload one.
 // Either way, the photo is only kept in memory and is never saved.
-export default function PhotoScreen({ day, firstDay, onPhoto }: Props) {
+export default function PhotoScreen({ day, firstDay, onPhoto, onSkip }: Props) {
   const [mode, setMode] = useState<Mode>('intro')
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
@@ -192,6 +194,19 @@ export default function PhotoScreen({ day, firstDay, onPhoto }: Props) {
         Upload a photo instead
         <input type="file" accept="image/*" onChange={handleUpload} className="sr-only" />
       </label>
+
+      {/* In a rush: log today's outfit by picking pieces, no photo. The
+          pick screens already work without one (the AI step just stays off). */}
+      <button
+        type="button"
+        onClick={() => {
+          stopCamera()
+          onSkip()
+        }}
+        className="flex h-11 items-center justify-center rounded-[14px] text-[16px] font-semibold text-paper underline underline-offset-4"
+      >
+        In a rush? Log without a photo
+      </button>
 
       <a
         href={routeHref('home')}

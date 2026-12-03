@@ -75,11 +75,21 @@ export function useHashRoute(): Location {
 // appeared. Moving focus to the new <h1> announces the new screen and puts
 // keyboard users at the top. We skip the first render so the page doesn't
 // grab focus on load.
+//
+// It also starts each new screen at the top. Changing the #hash doesn't
+// reset the scroll position, so opening a piece from far down Home showed
+// the item page scrolled down, with its Back link out of sight. In the
+// drawn phone (PhoneFrame.tsx) the app scrolls inside .device__scroll
+// instead of the window, so both are reset.
 export function useFocusHeadingOnChange(key: string): void {
   const previousKey = useRef(key)
   useEffect(() => {
     if (previousKey.current === key) return
     previousKey.current = key
-    document.querySelector<HTMLElement>('main h1')?.focus()
+    window.scrollTo(0, 0)
+    document.querySelector('.device__scroll')?.scrollTo(0, 0)
+    // preventScroll: focusing would otherwise scroll the heading into
+    // view, which can hide the Back link above it again.
+    document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
   }, [key])
 }

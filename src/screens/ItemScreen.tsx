@@ -8,7 +8,7 @@ import { HEAT } from '../components/heat'
 import { BackLink } from '../components/onboarding'
 import { usePiecePhoto } from '../components/piecePhotos'
 import { onboardingOutline, onboardingPrimary } from '../components/ui'
-import { formatShortDate } from '../data/dates'
+import { formatDotDate } from '../data/dates'
 import { preparePhoto } from '../data/photos'
 import { CHALLENGE_DAYS, activePlans, goesWith, heatLevel, lastWorn, timesPhrase, timesWorn, timesWornEver } from '../data/stats'
 import { cancelPlan, markWornToday, planThisWeek, removePiece } from '../data/storage'
@@ -95,12 +95,12 @@ export default function ItemScreen({ data, piece, today, onChange, onPhotoChange
     <div className="flex flex-1 flex-col gap-3.5 px-5 pt-17 pb-6">
       <BackLink href={backHref} label="Back" historyBack />
 
-      <div className={`flex h-40 shrink-0 items-center justify-center rounded-[20px] ${HEAT[level].bg}`}>
+      <div className={`flex h-60 shrink-0 items-center justify-center rounded-[20px] ${HEAT[level].bg}`}>
         {photo ? (
           // The piece's own photo. The heat color still shows around it.
-          <img src={photo} width={136} height={136} alt={`Photo of ${piece.name}`} className="aspect-square rounded-2xl object-cover" />
+          <img src={photo} width={208} height={208} alt={`Photo of ${piece.name}`} className="aspect-square rounded-2xl object-cover" />
         ) : (
-          <GarmentIcon category={piece.category} name={piece.name} size={136} pieceId={piece.id} />
+          <GarmentIcon category={piece.category} name={piece.name} size={208} pieceId={piece.id} />
         )}
       </div>
 
@@ -135,7 +135,7 @@ export default function ItemScreen({ data, piece, today, onChange, onPhotoChange
       <dl className="flex gap-2 leading-[1.4]">
         <div className="surface flex flex-1 flex-col gap-0.5 rounded-[14px] border-[1.5px] border-[#e0e0e0] p-3">
           <dt className="text-[14px] text-ink-soft">Last worn</dt>
-          <dd className="text-[18px] font-bold text-ink">{last ? formatShortDate(last) : 'Not yet'}</dd>
+          <dd className="text-[18px] font-bold text-ink">{last ? formatDotDate(last) : 'Not yet'}</dd>
         </div>
         <div className="surface flex flex-1 flex-col gap-0.5 rounded-[14px] border-[1.5px] border-[#e0e0e0] p-3">
           <dt className="text-[14px] text-ink-soft">Times worn</dt>
@@ -151,8 +151,8 @@ export default function ItemScreen({ data, piece, today, onChange, onPhotoChange
           <ul className="flex gap-2">
             {partners.map((p) => (
               <li key={p.id} className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <div className="flex h-[58px] items-center justify-center rounded-xl bg-peach">
-                  <GarmentIcon category={p.category} name={p.name} size={32} pieceId={p.id} />
+                <div className="flex h-[100px] items-center justify-center rounded-xl bg-peach">
+                  <GarmentIcon category={p.category} name={p.name} size={88} pieceId={p.id} />
                 </div>
                 <span className="text-[14px] leading-[1.4] text-ink">{p.name}</span>
               </li>

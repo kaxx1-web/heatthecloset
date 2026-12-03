@@ -100,8 +100,8 @@ export default function HomeScreen({ data, profile, today }: Props) {
             {plans.map((piece) => (
               <li key={piece.id}>
                 <a href={routeHref('item', piece.id)} className="flex items-center gap-2.5 rounded-xl bg-white px-2.5 py-2">
-                  <div className="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-fog">
-                    <GarmentIcon category={piece.category} name={piece.name} size={30} pieceId={piece.id} />
+                  <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-fog">
+                    <GarmentIcon category={piece.category} name={piece.name} size={56} pieceId={piece.id} />
                   </div>
                   <span className="flex-1 text-sm font-bold text-ink">{piece.name}</span>
                   <span aria-hidden="true" className="text-xl text-[#9a9a9a]">
@@ -130,11 +130,11 @@ export default function HomeScreen({ data, profile, today }: Props) {
                 <li key={piece.id} className="flex min-w-0 flex-1 flex-col items-center gap-1">
                   {/* The forgotten piece gets a peach tile so it stands out. */}
                   <div
-                    className={`flex h-[60px] w-full items-center justify-center rounded-xl ${
+                    className={`flex h-[100px] w-full items-center justify-center rounded-xl ${
                       piece.id === suggestion.focus.id ? 'bg-peach' : 'bg-fog'
                     }`}
                   >
-                    <GarmentIcon category={piece.category} name={piece.name} size={30} pieceId={piece.id} />
+                    <GarmentIcon category={piece.category} name={piece.name} size={88} pieceId={piece.id} />
                   </div>
                   <span className="line-clamp-2 text-center text-xs leading-[1.3] text-ink">{piece.name}</span>
                 </li>

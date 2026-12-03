@@ -55,6 +55,17 @@ export function formatLongDate(date: ISODate): string {
   return longDate.format(dayIndex(date) * MS_PER_DAY)
 }
 
+// e.g. "10 . 26 . 26": month.day.year, two digits each, with a narrow
+// space either side of each dot so the numbers are easier to tell apart.
+// It's a no-break space (U+202F), so a date never splits across two lines.
+// Built from the date's own numbers, so it always reads in that order (not
+// the browser's locale) and no time zone can shift it.
+const DOT = '\u202F.\u202F'
+export function formatDotDate(date: ISODate): string {
+  const [year, month, day] = date.split('-')
+  return [month, day, year.slice(-2)].join(DOT)
+}
+
 // "today", "yesterday" or "9 days ago".
 export function formatDaysAgo(date: ISODate, today: ISODate): string {
   const days = daysBetween(date, today)

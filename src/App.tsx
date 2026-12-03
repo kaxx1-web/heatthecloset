@@ -190,6 +190,10 @@ export default function App() {
                 setPhoto({ blob, url: URL.createObjectURL(blob) })
                 navigate('confirm')
               }}
+              onSkip={() => {
+                setPhoto(null) // drop any earlier photo, so the AI doesn't use it
+                navigate('confirm')
+              }}
             />
           ) : screen === 'confirm' && data.pieces.length === 0 ? (
             // Empty closet: name your pieces (day 1).

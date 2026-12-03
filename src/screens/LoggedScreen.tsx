@@ -2,7 +2,7 @@ import checkIcon from '../assets/figma/check-white.svg'
 import GarmentIcon from '../components/GarmentIcon'
 import ProgressBar, { daysToGo } from '../components/ProgressBar'
 import { onboardingPrimary } from '../components/ui'
-import { formatShortDate } from '../data/dates'
+import { formatDotDate } from '../data/dates'
 import { CHALLENGE_DAYS, timesPhrase, timesWorn } from '../data/stats'
 import type { ClosetData, ISODate, Log } from '../data/types'
 import { routeHref } from '../navigation'
@@ -30,15 +30,15 @@ export default function LoggedScreen({ data, log, today, day }: Props) {
           Outfit logged
         </h1>
         <p className="text-[16px] leading-[1.4] text-ink-soft">
-          {pieces.length} {pieces.length === 1 ? 'piece' : 'pieces'} updated for {formatShortDate(today)}
+          {pieces.length} {pieces.length === 1 ? 'piece' : 'pieces'} updated for {formatDotDate(today)}
         </p>
       </div>
 
       <ul className="surface flex flex-col gap-1 rounded-2xl border-[1.5px] border-[#e0e0e0] px-3.5 py-1.5">
         {pieces.map((piece) => (
           <li key={piece.id} className="flex items-center gap-3 py-1">
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-[10px] bg-peach">
-              <GarmentIcon category={piece.category} name={piece.name} size={32} pieceId={piece.id} />
+            <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-peach">
+              <GarmentIcon category={piece.category} name={piece.name} size={56} pieceId={piece.id} />
             </div>
             <div className="flex min-w-0 flex-1 flex-col leading-[1.4]">
               <p className="text-[16px] font-bold text-ink">{piece.name}</p>
