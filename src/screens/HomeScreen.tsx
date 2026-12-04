@@ -5,12 +5,11 @@ import lockIcon from '../assets/figma/lock.svg'
 import GarmentIcon from '../components/GarmentIcon'
 import ProgressBar, { daysToGo } from '../components/ProgressBar'
 import WeekStrip from '../components/WeekStrip'
-import { formatDotDate, formatLongDate } from '../data/dates'
+import { formatLongDate } from '../data/dates'
 import {
   CHALLENGE_DAYS,
   activePlans,
   dayNumber,
-  newestPieces,
   piecesWornCount,
   suggestOutfit,
   timesPhrase,
@@ -46,7 +45,6 @@ export default function HomeScreen({ data, profile, today }: Props) {
   const suggestion = suggestOutfit(data.pieces, data.logs, today)
   const plans = activePlans(data, today)
   const loggedToday = data.logs.some((log) => log.date === today)
-  const newest = newestPieces(data.pieces, 3)
 
   return (
     // pb-24 keeps the last section clear of the floating + button.
@@ -193,43 +191,6 @@ export default function HomeScreen({ data, profile, today }: Props) {
           </p>
         )}
       </section>
-
-      {/* The newest pieces, with when they were bought (if known) and
-          whether they've been worn yet. */}
-      {newest.length > 0 && (
-        <section aria-labelledby="newest-title" className="flex flex-col gap-2.5">
-          <h2 id="newest-title" className="text-lg leading-[1.4] font-bold text-ink">
-            New in your closet
-          </h2>
-          <ul className="flex flex-col gap-2">
-            {newest.map((piece) => {
-              const count = timesWorn(data.logs, piece.id, CHALLENGE_DAYS, today)
-              return (
-                <li key={piece.id}>
-                  <a
-                    href={routeHref('item', piece.id)}
-                    className="surface flex items-center gap-2.5 rounded-xl px-2.5 py-2 hover:bg-white"
-                  >
-                    <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-fog">
-                      <GarmentIcon category={piece.category} name={piece.name} size={48} pieceId={piece.id} />
-                    </div>
-                    <span className="flex min-w-0 flex-1 flex-col leading-[1.4]">
-                      <span className="text-sm font-bold text-ink">{piece.name}</span>
-                      <span className="text-xs text-ink-soft">
-                        {piece.boughtOn ? `Bought ${formatDotDate(piece.boughtOn)} • ` : ''}
-                        {count === 0 ? 'Not worn yet' : `Worn ${timesPhrase(count)}`}
-                      </span>
-                    </span>
-                    <span aria-hidden="true" className="text-xl text-[#9a9a9a]">
-                      ›
-                    </span>
-                  </a>
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-      )}
 
       {/* Log today's outfit: a round + floating above the tab bar, in the
           same max-width column as the app so it lines up on wide screens.

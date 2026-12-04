@@ -245,24 +245,23 @@ dialog::backdrop {
       --app-height: 956px; /* the iPhone 17 Pro Max screen, in points */
     }
 
-    /* The page behind the phone. (Also replaces the camera screen's dark
+    /* The page behind the phone: plain white, so it doesn't blend into
+       the app's own warm cream. (Also replaces the camera screen's dark
        page, which only made sense when the app filled the window.) */
     body,
     body:has([data-dark-screen]) {
-      background: #f3e7da;
+      background: #ffffff;
     }
 
-    /* The desk the phone sits on: fills the window. The gradient is here,
-       not on <body>, because the page itself has no height (everything is
-       inside this fixed box), so a gradient there would have nothing to
-       fill. overflow: hidden because the phone's layout box stays full
-       size while it's drawn scaled down. */
+    /* The area the phone sits on: fills the window. overflow: hidden
+       because the phone's layout box stays full size while it's drawn
+       scaled down. */
     .device-stage {
       display: block;
       position: fixed;
       inset: 0;
       overflow: hidden;
-      background: radial-gradient(ellipse at 50% 40%, #fffaf4, #f3e7da 70%);
+      background: #ffffff;
     }
 
     /* The aluminium frame, in Cosmic Orange to match the app's colors.
@@ -282,8 +281,7 @@ dialog::backdrop {
       background: linear-gradient(135deg, #f3b07a 0%, #d8692b 30%, #f0a067 55%, #b9531c 80%, #e48a4e 100%);
       box-shadow:
         inset 0 0 0 1px rgb(255 255 255 / 0.35),
-        0 0 0 1px rgb(0 0 0 / 0.15),
-        0 40px 90px rgb(120 70 30 / 0.25);
+        0 0 0 1px rgb(0 0 0 / 0.15);
       transform: translate(-50%, -50%) scale(var(--device-scale, 1));
     }
 

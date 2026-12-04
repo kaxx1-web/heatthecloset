@@ -135,8 +135,9 @@ export default function PhotoScreen({ day, firstDay, onPhoto, onSkip }: Props) {
         {firstDay ? 'Mirror selfies work. This starts your 30 days.' : 'Mirror selfies work.'}
       </p>
 
-      {/* The viewfinder: the Figma figure until the camera is on. */}
-      <div className="relative flex min-h-[300px] flex-1 items-center justify-center overflow-hidden rounded-[22px] border-2 border-dashed border-[#6a6a6a]">
+      {/* The viewfinder: the Figma figure until the camera is on. mt-16
+          gives it more room under the text above. */}
+      <div className="relative mt-16 flex min-h-[300px] flex-1 items-center justify-center overflow-hidden rounded-[22px] border-2 border-dashed border-[#6a6a6a]">
         {mode === 'live' ? (
           <>
             {/* playsInline stops iPhones from opening the video full screen. */}
@@ -188,32 +189,37 @@ export default function PhotoScreen({ day, firstDay, onPhoto, onSkip }: Props) {
         </button>
       </div>
 
-      {/* Upload: a <label> for a hidden file input. With no `capture`
-          attribute, phones offer the photo library (and the camera too). */}
-      <label className="flex h-11 cursor-pointer items-center justify-center rounded-[14px] text-[16px] font-semibold text-paper underline underline-offset-4 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue-400">
-        Upload a photo instead
-        <input type="file" accept="image/*" onChange={handleUpload} className="sr-only" />
-      </label>
+      {/* The three text links sit closer together (gap-1), which makes up
+          for the viewfinder's extra top margin, so the viewfinder and
+          shutter move down instead of getting smaller. */}
+      <div className="flex flex-col gap-1">
+        {/* Upload: a <label> for a hidden file input. With no `capture`
+            attribute, phones offer the photo library (and the camera too). */}
+        <label className="flex h-11 cursor-pointer items-center justify-center rounded-[14px] text-[16px] font-semibold text-paper underline underline-offset-4 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue-400">
+          Upload a photo instead
+          <input type="file" accept="image/*" onChange={handleUpload} className="sr-only" />
+        </label>
 
-      {/* In a rush: log today's outfit by picking pieces, no photo. The
-          pick screens already work without one (the AI step just stays off). */}
-      <button
-        type="button"
-        onClick={() => {
-          stopCamera()
-          onSkip()
-        }}
-        className="flex h-11 items-center justify-center rounded-[14px] text-[16px] font-semibold text-paper underline underline-offset-4"
-      >
-        In a rush? Log without a photo
-      </button>
+        {/* In a rush: log today's outfit by picking pieces, no photo. The
+            pick screens already work without one (the AI step just stays off). */}
+        <button
+          type="button"
+          onClick={() => {
+            stopCamera()
+            onSkip()
+          }}
+          className="flex h-11 items-center justify-center rounded-[14px] text-[16px] font-semibold text-paper underline underline-offset-4"
+        >
+          In a rush? Log without a photo
+        </button>
 
-      <a
-        href={routeHref('home')}
-        className="flex h-11 items-center justify-center rounded-[14px] text-[16px] font-semibold text-paper"
-      >
-        Not dressed yet? Remind me later
-      </a>
+        <a
+          href={routeHref('home')}
+          className="flex h-11 items-center justify-center rounded-[14px] text-[16px] font-semibold text-paper"
+        >
+          Not dressed yet? Remind me later
+        </a>
+      </div>
     </div>
   )
 }

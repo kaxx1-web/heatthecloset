@@ -221,13 +221,3 @@ export function currentStreak(logs: Log[], today: ISODate = todayISO()): number 
   }
   return streak
 }
-
-// The pieces added most recently, newest first. createdAt is only a day,
-// so pieces added on the same day keep the order they were added in.
-export function newestPieces(pieces: Piece[], count: number): Piece[] {
-  return pieces
-    .map((piece, index) => ({ piece, index }))
-    .sort((a, b) => b.piece.createdAt.localeCompare(a.piece.createdAt) || b.index - a.index)
-    .slice(0, count)
-    .map(({ piece }) => piece)
-}
