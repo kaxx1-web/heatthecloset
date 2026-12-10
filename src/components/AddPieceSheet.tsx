@@ -5,7 +5,7 @@ import { todayISO } from '../data/dates'
 import { preparePhoto } from '../data/photos'
 import { CATEGORIES } from '../data/types'
 import type { Category, ISODate } from '../data/types'
-import GarmentIcon from './GarmentIcon'
+import CategoryIcon from './CategoryIcon'
 import SpellingSuggestions from './SpellingSuggestions'
 import { onboardingPrimary } from './ui'
 
@@ -186,14 +186,16 @@ export default function AddPieceSheet({ dialogRef, existingNames, onAdd, onClose
           )}
         </div>
 
-        {/* Photo (optional). Without one, the tile shows a stock picture
-            matching the name and category. */}
+        {/* Photo (optional). Without one, the tile shows a drawn icon for
+            the chosen category, not a stock photo guessed from the name. */}
         <div className="flex items-center gap-3">
           <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-fog">
             {photo ? (
               <img src={photo.url} width={80} height={80} alt="Your photo of this piece" className="size-full object-cover" />
             ) : (
-              <GarmentIcon category={category} name={name} size={68} />
+              <span className="text-ink-soft">
+                <CategoryIcon category={category} size={44} />
+              </span>
             )}
           </div>
           <div className="flex flex-1 flex-col items-start">
@@ -294,7 +296,7 @@ export default function AddPieceSheet({ dialogRef, existingNames, onAdd, onClose
             {CATEGORIES.map((c) => (
               <label
                 key={c}
-                className="flex h-10 cursor-pointer items-center rounded-[20px] border-[1.5px] border-[#c8c8c8] bg-white px-3.5 text-sm font-semibold text-ink has-checked:border-ink has-checked:bg-ink has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue-700"
+                className="flex h-10 cursor-pointer items-center gap-1.5 rounded-[20px] border-[1.5px] border-[#c8c8c8] bg-white px-3.5 text-sm font-semibold text-ink has-checked:border-ink has-checked:bg-ink has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue-700"
               >
                 <input
                   type="radio"
@@ -304,6 +306,7 @@ export default function AddPieceSheet({ dialogRef, existingNames, onAdd, onClose
                   onChange={() => setCategory(c)}
                   className="sr-only"
                 />
+                <CategoryIcon category={c} size={18} />
                 {c}
               </label>
             ))}

@@ -94,7 +94,17 @@ export function suggestPieces(
 }
 
 // Order pieces appear in an outfit, top to bottom.
-const OUTFIT_ORDER: Category[] = ['Top', 'Bottom', 'Dress', 'Shoes', 'Outerwear', 'Bag', 'Accessory']
+const OUTFIT_ORDER: Category[] = [
+  'Top',
+  'Sweater',
+  'Bottom',
+  'Dress',
+  'Shoes',
+  'Outerwear',
+  'Bag',
+  'Eyewear',
+  'Accessory',
+]
 
 // A dress replaces a top and bottom, so they're never suggested together.
 function clashesWith(category: Category): Category[] {

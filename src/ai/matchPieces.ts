@@ -2,7 +2,7 @@
 // to the pieces already saved in your closet. Plain text matching on the
 // names; no model involved. Used by the confirm screen on later days.
 import { kindOf } from '../data/garmentKinds'
-import type { Piece } from '../data/types'
+import type { Category, Piece } from '../data/types'
 import type { PieceGuess } from './outfit'
 
 // The AI's color words, plus a few common ones people use in names.
@@ -29,6 +29,14 @@ function colorOf(name: string): string | undefined {
 // pieces with no color in their name, then other colors. Other colors
 // still count, because the AI often gets colors wrong (it once called a
 // denim jacket brown).
+// Sweaters and eyewear used to be saved as Tops and Accessories, so those
+// pairs count as the same family when matching.
+function family(category: Category): Category {
+  if (category === 'Sweater') return 'Top'
+  if (category === 'Eyewear') return 'Accessory'
+  return category
+}
+
 function bestMatch(guess: PieceGuess, pieces: Piece[]): Piece | undefined {
   const color = colorOf(guess.name)
   const colorRank = (piece: Piece) => {
@@ -40,7 +48,8 @@ function bestMatch(guess: PieceGuess, pieces: Piece[]): Piece | undefined {
   for (const option of [guess, ...guess.alternatives]) {
     const kind = kindOf(option.category, option.name)
     const fits = pieces.filter(
-      (piece) => piece.category === option.category && kindOf(piece.category, piece.name) === kind,
+      (piece) =>
+        family(piece.category) === family(option.category) && kindOf(piece.category, piece.name) === kind,
     )
     if (fits.length > 0) {
       // reduce keeps the first of equal ranks, so closet order breaks ties.

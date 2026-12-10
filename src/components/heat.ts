@@ -15,11 +15,13 @@ export const HEAT_ORDER: HeatLevel[] = ['hot', 'warm', 'cold']
 
 export const CATEGORY_PLURALS: Record<Category, string> = {
   Top: 'Tops',
+  Sweater: 'Sweaters',
   Bottom: 'Bottoms',
   Dress: 'Dresses',
   Outerwear: 'Outerwear',
   Shoes: 'Shoes',
   Bag: 'Bags',
+  Eyewear: 'Eyewear',
   Accessory: 'Accessories',
 }
 

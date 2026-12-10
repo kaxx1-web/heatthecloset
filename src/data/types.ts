@@ -4,11 +4,13 @@
 // so we can build the `Category` type from it and loop over it in the UI.
 export const CATEGORIES = [
   'Top',
+  'Sweater',
   'Bottom',
   'Dress',
   'Outerwear',
   'Shoes',
   'Bag',
+  'Eyewear',
   'Accessory',
 ] as const
 

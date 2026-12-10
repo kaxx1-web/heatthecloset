@@ -1,18 +1,14 @@
 import { useCallback, useRef, useState } from 'react'
 import closeIcon from '../assets/figma/close.svg'
 import lockIcon from '../assets/figma/lock.svg'
+import tapIcon from '../assets/icons/tap.svg'
 import AddPieceSheet, { openAddPieceSheet } from '../components/AddPieceSheet'
 import ClosetBuildUp from '../components/ClosetBuildUp'
-import GarmentIcon from '../components/GarmentIcon'
-import HeatBar from '../components/HeatBar'
 import Toast from '../components/Toast'
-import { CATEGORY_PLURALS, HEAT, HEAT_ORDER, countLevels, piecesByHeat } from '../components/heat'
 import { DashedAddButton } from '../components/onboarding'
 import { CHALLENGE_DAYS, dayNumber } from '../data/stats'
 import { addPiece, dismissTip, isTipDismissed, markWornToday } from '../data/storage'
-import { CATEGORIES } from '../data/types'
 import type { ClosetData, ISODate, Profile } from '../data/types'
-import { routeHref } from '../navigation'
 
 // "A", "A and B", "A, B and C"
 function listNames(names: string[]): string {
@@ -128,60 +124,26 @@ export default function HeatMapScreen({ data, profile, today, onChange, onPhotoC
     )
   }
 
-  // One card per category that has pieces, the most "not worn" first.
-  const groups = CATEGORIES.map((category) => {
-    const items = piecesByHeat(
-      data.pieces.filter((p) => p.category === category),
-      data.logs,
-      today,
-    )
-    return { category, total: items.length, counts: countLevels(items) }
-  })
-    .filter((group) => group.total > 0)
-    .sort((a, b) => b.counts.cold / b.total - a.counts.cold / a.total || b.total - a.total)
-
+  // Day 30 on: the same closet drawing as before, now colored by heat,
+  // so it reads as the same map, finished. Each compartment opens that
+  // category's pieces (HeatCategoryScreen).
   return (
-    <div className="flex flex-col gap-4 px-5 pt-19 pb-4">
+    <div className="flex flex-col gap-[18px] px-5 pt-19 pb-4">
       <h1 tabIndex={-1} className="text-[29px] leading-[1.15] font-extrabold text-ink">
-        Closet heat
+        Heat map
       </h1>
-      {/* Legend: a list, so screen readers say "list, 3 items". */}
-      <ul className="flex flex-wrap gap-x-4 gap-y-1">
-        {HEAT_ORDER.map((level) => (
-          <li key={level} className="flex items-center gap-1.5 text-[14px] leading-[1.4] text-ink">
-            <span aria-hidden="true" className={`size-3.5 rounded ${HEAT[level].bg}`} />
-            {HEAT[level].label}
-          </li>
-        ))}
-      </ul>
 
-      {data.pieces.length === 0 ? (
-        <p className="text-sm text-ink-soft">No pieces yet. Add one below, or log an outfit from Home.</p>
-      ) : (
-        // odd:last:col-span-2 = if the last card is alone in its row,
-        // stretch it across both columns (like "Bottoms" in Figma).
-        <ul className="grid grid-cols-2 gap-2.5">
-          {groups.map(({ category, total, counts }) => (
-            <li key={category} className="odd:last:col-span-2">
-              <a
-                href={routeHref('heatmap', category)}
-                className="surface flex h-full flex-col gap-2.5 rounded-2xl p-3 hover:bg-white"
-              >
-                <div className="flex items-center gap-2">
-                  <GarmentIcon category={category} size={48} />
-                  <div className="flex min-w-0 flex-1 flex-col leading-[1.4]">
-                    <span className="text-[16px] font-bold text-ink">{CATEGORY_PLURALS[category]}</span>
-                    <span className="text-[14px] text-ink-soft">
-                      {counts.cold} of {total} not worn
-                    </span>
-                  </div>
-                </div>
-                <HeatBar counts={counts} />
-              </a>
-            </li>
-          ))}
-        </ul>
+      {/* Says up front that the map can now be tapped. */}
+      {data.pieces.length > 0 && (
+        <p className="-mt-1 flex items-center gap-2.5 rounded-2xl bg-apricot px-3.5 py-3 text-sm leading-[1.4] text-ink">
+          <img src={tapIcon} width={22} height={22} alt="" className="shrink-0" />
+          <span>
+            <strong>Your heat map is ready.</strong> Tap any section to see its pieces.
+          </span>
+        </p>
       )}
+
+      <ClosetBuildUp data={data} today={today} heat />
 
       {addPieceControls}
     </div>

@@ -41,6 +41,11 @@ const PHOTOS: StockPhoto[] = [
   { file: 'sweater-gray', category: 'Top', kind: 'sweater', tags: ['gray', 'grey'] },
   { file: 'hoodie-gray', category: 'Top', kind: 'hoodie', tags: ['gray', 'grey', 'blue'] },
 
+  // Sweaters also have their own category; these are the same photos.
+  { file: 'sweater-cream', category: 'Sweater', kind: 'sweater', tags: ['cream', 'beige', 'white'] },
+  { file: 'sweater-gray', category: 'Sweater', kind: 'sweater', tags: ['gray', 'grey'] },
+  { file: 'hoodie-gray', category: 'Sweater', kind: 'hoodie', tags: ['gray', 'grey', 'blue'] },
+
   { file: 'jeans-light', category: 'Bottom', kind: 'jeans', tags: ['blue', 'light'] },
   { file: 'trousers-black', category: 'Bottom', kind: 'trousers', tags: ['black'] },
   { file: 'skirt-black', category: 'Bottom', kind: 'skirt', tags: ['black', 'pleated'] },
@@ -80,6 +85,8 @@ const PHOTOS: StockPhoto[] = [
   { file: 'backpack-yellow', category: 'Bag', kind: 'backpack', tags: ['yellow', 'mustard'] },
 
   { file: 'sunglasses', category: 'Accessory', kind: 'sunglasses', tags: ['yellow'] },
+  // Eyewear's only photo (also used for sunglasses saved as an Accessory).
+  { file: 'sunglasses', category: 'Eyewear', kind: 'sunglasses', tags: ['yellow'] },
   { file: 'earrings', category: 'Accessory', kind: 'earrings', tags: ['gold'] },
   { file: 'belt-brown', category: 'Accessory', kind: 'belt', tags: ['brown', 'leather'] },
   { file: 'hat-straw', category: 'Accessory', kind: 'hat', tags: ['straw', 'beige'] },

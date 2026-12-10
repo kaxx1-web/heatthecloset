@@ -8,6 +8,10 @@ import type { Category } from './types'
 // The kinds of garment, per category, and the words in a piece's name that
 // mean that kind. Order matters: the first kind whose words match wins, so
 // "sweatshirt" is a sweater (not a shirt) and "t-shirt" is a tee.
+//
+// Sweaters and eyewear became their own categories later. Top and
+// Accessory keep those kinds too, so pieces saved before then (a "Grey
+// sweater" saved as a Top) are still recognised.
 export const KINDS: Record<Category, { kind: string; words: RegExp }[]> = {
   Top: [
     { kind: 'tee', words: /\btees?\b|t-shirt|tank|cami/i },
@@ -15,6 +19,10 @@ export const KINDS: Record<Category, { kind: string; words: RegExp }[]> = {
     { kind: 'sweater', words: /sweat|knit|crewneck|turtleneck|jumper|cardigan|pullover|fleece/i },
     { kind: 'blouse', words: /blouse|silk|satin/i },
     { kind: 'shirt', words: /shirt|button|flannel|polo/i },
+  ],
+  Sweater: [
+    { kind: 'hoodie', words: /hood/i },
+    { kind: 'sweater', words: /sweat|knit|crewneck|turtleneck|jumper|cardigan|pullover|fleece/i },
   ],
   Bottom: [
     { kind: 'jeans', words: /jean|denim/i },
@@ -40,6 +48,10 @@ export const KINDS: Record<Category, { kind: string; words: RegExp }[]> = {
     { kind: 'tote', words: /tote|shopper/i },
     { kind: 'crossbody', words: /cross|shoulder|purse|clutch|handbag/i },
     { kind: 'bag', words: /duffel|weekender|travel/i },
+  ],
+  Eyewear: [
+    { kind: 'sunglasses', words: /sunglass|shades/i },
+    { kind: 'glasses', words: /glasses|specs|frames|optical/i },
   ],
   Accessory: [
     { kind: 'sunglasses', words: /sunglass|glasses|shades/i },

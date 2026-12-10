@@ -1,6 +1,7 @@
 // Turns a photo's numbers (embeddings) into named clothing guesses.
 // This file is plain math: no model, no browser APIs. The Web Worker
 // (clothing.worker.ts) runs the model and calls guessOutfit().
+import { kindOf } from '../data/garmentKinds'
 import type { Category } from '../data/types'
 
 export type Region = 'whole' | 'upper' | 'lower' | 'feet'
@@ -129,5 +130,21 @@ export function guessOutfit(images: Record<Region, number[]>, dict: Dictionary):
 
   // Head-to-toe order, as on the confirm screen.
   const order: Category[] = ['Outerwear', 'Top', 'Dress', 'Bottom', 'Shoes']
-  return order.map((category) => best.get(category)).filter((g) => g !== undefined)
+  return order
+    .map((category) => best.get(category))
+    .filter((g) => g !== undefined)
+    .map(asSweater)
+}
+
+// The AI's labels call sweaters, hoodies and cardigans Tops (they're one
+// "upper body" choice, so it never names a tee and a sweater for the same
+// garment). Sweaters have their own category now, so relabel them at the
+// very end.
+function asSweater<T extends { name: string; category: Category }>(guess: T): T {
+  if (guess.category !== 'Top' || !kindOf('Sweater', guess.name)) return guess
+  const relabeled = { ...guess, category: 'Sweater' as Category }
+  if ('alternatives' in relabeled && Array.isArray(relabeled.alternatives)) {
+    return { ...relabeled, alternatives: relabeled.alternatives.map(asSweater) }
+  }
+  return relabeled
 }
