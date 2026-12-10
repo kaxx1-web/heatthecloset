@@ -6,7 +6,7 @@ import { createDemoData } from './data/demo'
 import { assignStockPhotos } from './data/garmentPhotos'
 import type { DemoDay } from './data/demo'
 import { clearPhotos, deletePhoto, loadPhotos, savePhoto } from './data/photos'
-import { CHALLENGE_DAYS, dayNumber } from './data/stats'
+import { dayNumber } from './data/stats'
 import { EMPTY_DATA, clearData, loadData, saveData, setProfile } from './data/storage'
 import { CATEGORIES } from './data/types'
 import type { ClosetData } from './data/types'
@@ -241,7 +241,7 @@ export default function App() {
       <div className="mx-auto min-h-(--app-height) max-w-[440px] pb-[92px]">
         {saveWarning}
         <main>
-          {screen === 'heatmap' && heatCategory && dayNumber(profile.startDate, today) >= CHALLENGE_DAYS ? (
+          {screen === 'heatmap' && heatCategory ? (
             <HeatCategoryScreen data={data} category={heatCategory} today={today} />
           ) : screen === 'heatmap' ? (
             <HeatMapScreen

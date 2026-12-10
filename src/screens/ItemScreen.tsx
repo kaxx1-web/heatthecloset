@@ -11,7 +11,7 @@ import { usePiecePhoto } from '../components/piecePhotos'
 import { onboardingPrimary, softButton } from '../components/ui'
 import { formatDotDate } from '../data/dates'
 import { preparePhoto } from '../data/photos'
-import { CHALLENGE_DAYS, activePlans, goesWith, heatLevel, lastWorn, timesPhrase, timesWorn, timesWornEver } from '../data/stats'
+import { CHALLENGE_DAYS, activePlans, goesWith, heatLevel, lastWorn, timesPhrase, timesWorn, timesWornEver, unwornPhrase } from '../data/stats'
 import { cancelPlan, markWornToday, planThisWeek, removePiece } from '../data/storage'
 import type { ClosetData, ISODate, Piece } from '../data/types'
 import { navigate, routeHref } from '../navigation'
@@ -25,11 +25,6 @@ type Props = {
   onPhotoChange: (photo: Blob | null) => Promise<boolean>
 }
 
-const STATUS = {
-  cold: 'Not worn in 30 days',
-  warm: 'Worn once or twice',
-  hot: 'Worn 3+ times',
-}
 
 // Figma: "14 Item detail"
 export default function ItemScreen({ data, piece, today, onChange, onPhotoChange }: Props) {
@@ -38,7 +33,11 @@ export default function ItemScreen({ data, piece, today, onChange, onPhotoChange
   const [savingPhoto, setSavingPhoto] = useState(false)
   const photo = usePiecePhoto(piece.id)
 
-  const level = heatLevel(data.logs, piece.id, today)
+  const level = heatLevel(data.logs, piece, today)
+  // The label under the name. Unworn pieces say how long they've been
+  // tracked, so a piece added last week isn't called unused for a month.
+  const status =
+    level === 'hot' ? 'Worn 3+ times' : level === 'warm' ? 'Worn once or twice' : unwornPhrase(piece, today)
   const last = lastWorn(data.logs, piece.id)
   const ever = timesWornEver(data.logs, piece.id)
   const partners = goesWith(piece, data.pieces, data.logs, today)
@@ -130,7 +129,7 @@ export default function ItemScreen({ data, piece, today, onChange, onPhotoChange
           {piece.name}
         </h1>
         <p className={`flex h-[30px] items-center rounded-[15px] px-3 text-sm font-bold ${HEAT[level].bg} ${HEAT[level].text}`}>
-          {STATUS[level]}
+          {status}
         </p>
       </div>
 

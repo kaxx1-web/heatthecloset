@@ -56,15 +56,31 @@ export function dayNumber(startDate: ISODate, today: ISODate = todayISO()): numb
 }
 
 // The color for one piece on the heat map.
-export function heatLevel(
-  logs: Log[],
-  pieceId: string,
-  today: ISODate = todayISO(),
-): HeatLevel {
-  const count = timesWorn(logs, pieceId, CHALLENGE_DAYS, today)
+export function heatLevel(logs: Log[], piece: Piece, today: ISODate = todayISO()): HeatLevel {
+  const count = timesWorn(logs, piece.id, CHALLENGE_DAYS, today)
   if (count >= 3) return 'hot'
   if (count >= 1) return 'warm'
-  return 'cold'
+  return daysTracked(piece, today) < NEW_DAYS ? 'new' : 'cold'
+}
+
+// "Not logged" doesn't mean "forgotten": a piece added yesterday hasn't had
+// a chance to be worn. Until it's been in the closet this many days, an
+// unworn piece is "too new to tell" instead of "not worn".
+export const NEW_DAYS = 7
+
+// How many days we've been tracking the piece, today included, from the
+// day it was added. Capped at 30, the heat map's window.
+export function daysTracked(piece: Piece, today: ISODate = todayISO()): number {
+  return Math.min(CHALLENGE_DAYS, Math.max(1, daysBetween(piece.createdAt, today) + 1))
+}
+
+// What to say about a piece that hasn't been worn, honest about how long
+// we've been watching: "Too new to tell", "Not worn in 12 days" or
+// "Not worn in 30 days".
+export function unwornPhrase(piece: Piece, today: ISODate = todayISO()): string {
+  const days = daysTracked(piece, today)
+  if (days < NEW_DAYS) return 'Too new to tell'
+  return `Not worn in ${days} days`
 }
 
 // The "suggestion" after a photo. There's no image recognition: we just
@@ -128,11 +144,15 @@ export function suggestOutfit(
   today: ISODate = todayISO(),
   maxPieces = 4,
 ): OutfitSuggestion | null {
-  const stats = pieces.map((piece) => ({
-    piece,
-    count: timesWorn(logs, piece.id, CHALLENGE_DAYS, today),
-    last: lastWorn(logs, piece.id) ?? '', // '' sorts first = never worn
-  }))
+  const stats = pieces
+    .map((piece) => ({
+      piece,
+      count: timesWorn(logs, piece.id, CHALLENGE_DAYS, today),
+      last: lastWorn(logs, piece.id) ?? '', // '' sorts first = never worn
+    }))
+    // A piece just added isn't "forgotten" yet, so it's not the one to
+    // wear again.
+    .filter((s) => s.count > 0 || daysTracked(s.piece, today) >= NEW_DAYS)
 
   // Fewest wears first; on a tie, the one worn longest ago.
   const focus = [...stats].sort((a, b) => a.count - b.count || a.last.localeCompare(b.last))[0]
@@ -230,4 +250,40 @@ export function currentStreak(logs: Log[], today: ISODate = todayISO()): number 
     day = addDays(day, -1)
   }
   return streak
+}
+
+// The 30-day report, shown on the heat map from day 30. Everything is
+// counted over the challenge itself (day 1 to day 30), not the rolling
+// "last 30 days" the heat map uses, so the report stays the same after
+// day 30 instead of drifting.
+export type ChallengeReport = {
+  daysLogged: number
+  piecesWorn: number // different pieces worn at least once
+  totalPieces: number // pieces with enough tracking to count (not tooNew)
+  mostWorn: { piece: Piece; count: number } | null
+  forgotten: Piece[] // tracked long enough, and never worn during the 30 days
+  tooNew: Piece[] // added in the last week of the challenge and not worn yet
+}
+
+export function challengeReport(data: ClosetData, startDate: ISODate): ChallengeReport {
+  const end = addDays(startDate, CHALLENGE_DAYS - 1)
+  const logs = data.logs.filter((log) => log.date >= startDate && log.date <= end)
+  const counts = new Map<string, number>()
+  for (const log of logs) for (const id of log.pieceIds) counts.set(id, (counts.get(id) ?? 0) + 1)
+
+  let mostWorn: ChallengeReport['mostWorn'] = null
+  for (const piece of data.pieces) {
+    const count = counts.get(piece.id) ?? 0
+    if (count > 0 && (!mostWorn || count > mostWorn.count)) mostWorn = { piece, count }
+  }
+  const unworn = data.pieces.filter((p) => !counts.has(p.id))
+  const tooNew = unworn.filter((p) => daysTracked(p, end) < NEW_DAYS)
+  return {
+    daysLogged: logs.length,
+    piecesWorn: data.pieces.length - unworn.length,
+    totalPieces: data.pieces.length - tooNew.length,
+    mostWorn,
+    forgotten: unworn.filter((p) => !tooNew.includes(p)),
+    tooNew,
+  }
 }

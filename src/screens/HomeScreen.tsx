@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react'
 import bellIcon from '../assets/figma/bell.svg'
 import plusIcon from '../assets/figma/plus.svg'
-import lockIcon from '../assets/figma/lock.svg'
 import PieceIcon from '../components/PieceIcon'
 import ProgressBar, { daysToGo } from '../components/ProgressBar'
 import WeekStrip from '../components/WeekStrip'
@@ -10,6 +9,7 @@ import {
   CHALLENGE_DAYS,
   activePlans,
   dayNumber,
+  daysTracked,
   piecesWornCount,
   suggestOutfit,
   timesPhrase,
@@ -101,22 +101,10 @@ export default function HomeScreen({ data, profile, today }: Props) {
         <p className="text-sm leading-[1.4] text-ink-soft">
           {piecesWorn} different {piecesWorn === 1 ? 'piece' : 'pieces'} worn so far
         </p>
-        {/* Where the heat map stands. The day before the last day, a
-            heads-up instead: the challenge ends tomorrow. The triangle is
+        {/* Where the heat map stands: open from day 1, with the full report
+            from day 30. The day before, a heads-up instead. The triangle is
             decoration; the words carry the warning. */}
-        {day >= CHALLENGE_DAYS ? (
-          <a
-            href={routeHref('heatmap')}
-            className="flex min-h-11 items-center text-sm font-semibold text-ink underline underline-offset-4"
-          >
-            Your heat map is ready. Take a look.
-          </a>
-        ) : day < CHALLENGE_DAYS - 1 ? (
-          <div className="flex items-center gap-2.5">
-            <img src={lockIcon} width={20} height={20} alt="" />
-            <p className="flex-1 text-sm leading-[1.4] text-ink-soft">Your heat map unlocks on day {CHALLENGE_DAYS}.</p>
-          </div>
-        ) : (
+        {day === CHALLENGE_DAYS - 1 ? (
           <p className="flex items-start gap-2.5 rounded-xl bg-apricot px-3 py-2.5 text-sm leading-[1.4] text-ink">
             <svg aria-hidden="true" viewBox="0 0 24 24" width={20} height={20} className="mt-px shrink-0">
               <path d="M12 2.5 1.5 21h21L12 2.5Z" fill="var(--color-rust)" strokeLinejoin="round" />
@@ -124,10 +112,17 @@ export default function HomeScreen({ data, profile, today }: Props) {
               <circle cx={12} cy={17.6} r={1.3} fill="white" />
             </svg>
             <span>
-              <strong>Heads up: tomorrow is day {CHALLENGE_DAYS}.</strong> Your heat map unlocks then, so
-              keep logging your outfits.
+              <strong>Heads up: tomorrow is day {CHALLENGE_DAYS}.</strong> Your full 30-day report arrives
+              then, so keep logging your outfits.
             </span>
           </p>
+        ) : (
+          <a
+            href={routeHref('heatmap')}
+            className="flex min-h-11 items-center text-sm font-semibold text-ink underline underline-offset-4"
+          >
+            {day >= CHALLENGE_DAYS ? 'Your 30-day report is ready. Take a look.' : 'See your heat map so far'}
+          </a>
         )}
       </section>
 
@@ -218,7 +213,7 @@ export default function HomeScreen({ data, profile, today }: Props) {
             <p className="text-sm leading-[1.4] text-ink-soft">
               Your {suggestion.focus.name}{' '}
               {suggestion.focusCount === 0
-                ? 'hasn’t been worn in 30 days.'
+                ? `hasn’t been worn in ${daysTracked(suggestion.focus, today)} days.`
                 : `has only been worn ${timesPhrase(suggestion.focusCount)}.`}{' '}
               Try it with what you wear most.
             </p>

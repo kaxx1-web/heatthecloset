@@ -3,7 +3,7 @@ import HeatBar from '../components/HeatBar'
 import { CATEGORY_PLURALS, countLevels, piecesByHeat } from '../components/heat'
 import { BackLink } from '../components/onboarding'
 import { formatDotDate } from '../data/dates'
-import { timesPhrase } from '../data/stats'
+import { timesPhrase, unwornPhrase } from '../data/stats'
 import type { Category, ClosetData, ISODate } from '../data/types'
 import { routeHref } from '../navigation'
 
@@ -31,7 +31,8 @@ export default function HeatCategoryScreen({ data, category, today }: Props) {
           {CATEGORY_PLURALS[category]}
         </h1>
         <p className="text-[16px] leading-[1.4] text-ink-soft">
-          {counts.cold} of {items.length} not worn in the last 30 days. Least worn first.
+          {counts.cold} of {items.length} not worn lately
+          {counts.new > 0 && `, ${counts.new} too new to tell`}. Least worn first.
         </p>
       </div>
       <HeatBar counts={counts} />
@@ -50,7 +51,7 @@ export default function HeatCategoryScreen({ data, category, today }: Props) {
               <div className="flex min-w-0 flex-1 flex-col gap-px leading-[1.4]">
                 <span className="text-sm font-bold text-ink">{piece.name}</span>
                 <span className="text-xs text-ink-soft">
-                  {count === 0 ? 'Not worn in 30 days' : `Worn ${timesPhrase(count)} in 30 days`}
+                  {count === 0 ? unwornPhrase(piece, today) : `Worn ${timesPhrase(count)} in 30 days`}
                   {last ? ` • Last worn ${formatDotDate(last)}` : ' • Never logged'}
                 </span>
               </div>

@@ -14,7 +14,8 @@ export default function HeatBar({ counts }: { counts: Record<HeatLevel, number> 
         ))}
       </div>
       <span className="sr-only">
-        {counts.hot} worn 3+ times, {counts.warm} once or twice, {counts.cold} not worn.
+        {counts.hot} worn 3+ times, {counts.warm} once or twice, {counts.cold} not worn
+        {counts.new > 0 && `, ${counts.new} too new to tell`}.
       </span>
     </>
   )

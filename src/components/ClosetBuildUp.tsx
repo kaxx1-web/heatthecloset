@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
-import { CHALLENGE_DAYS, timesWorn } from '../data/stats'
-import type { Category, ClosetData, ISODate } from '../data/types'
+import { heatLevel } from '../data/stats'
+import type { Category, ClosetData, HeatLevel, ISODate } from '../data/types'
 import { routeHref } from '../navigation'
 import { CATEGORY_PLURALS } from './heat'
 
@@ -9,8 +9,7 @@ import { CATEGORY_PLURALS } from './heat'
 // worn), orange (worn once or twice) or rust (worn 3+ times), counted over
 // the last 30 days. Empty compartments show faint placeholder dots.
 //
-// The colors are the same every day, so day 30 doesn't look like a
-// different screen. From day 30 (heat), each compartment also opens that
+// It's the heat map from day 1: each compartment with pieces opens that
 // category's pieces.
 //
 // The drawing is hidden from screen readers (aria-hidden); each
@@ -32,15 +31,20 @@ const LAYOUT: { category: Category; hanging?: boolean; wide?: boolean }[] = [
 
 // The ring for "not worn": a white ball with a tan edge.
 const RING = 'border-2 border-[#a8917a] bg-white'
+// "Too new to tell" (added under a week ago, not worn yet): a dashed,
+// lighter ring, so it reads as "not decided" rather than "forgotten".
+const DASHED = 'border-2 border-dashed border-[#c9b8a6]'
 
 // One size for every ball: the color says how often it's been worn.
-function ballClass(count: number): string {
-  if (count === 0) return RING
-  if (count <= 2) return 'bg-apricot'
+function ballClass(level: HeatLevel): string {
+  if (level === 'new') return DASHED
+  if (level === 'cold') return RING
+  if (level === 'warm') return 'bg-apricot'
   return 'bg-rust'
 }
 
 const LEGEND = [
+  { swatch: DASHED, label: 'Too new' },
   { swatch: RING, label: 'Not worn' },
   { swatch: 'bg-apricot', label: '1–2 times' },
   { swatch: 'bg-rust', label: '3+ times' },
@@ -60,15 +64,7 @@ function Legend() {
   )
 }
 
-export default function ClosetBuildUp({
-  data,
-  today,
-  heat = false,
-}: {
-  data: ClosetData
-  today: ISODate
-  heat?: boolean
-}) {
+export default function ClosetBuildUp({ data, today }: { data: ClosetData; today: ISODate }) {
   return (
     <figure className="flex flex-col items-stretch gap-3">
       <figcaption>
@@ -80,11 +76,12 @@ export default function ClosetBuildUp({
         <ul className="grid grid-cols-2 gap-[3px]">
           {LAYOUT.map(({ category, hanging, wide }) => {
             const pieces = data.pieces.filter((p) => p.category === category)
-            const counts = pieces.map((p) => timesWorn(data.logs, p.id, CHALLENGE_DAYS, today))
-            const worn = counts.filter((c) => c > 0).length
-            const notWorn = pieces.length - worn
-            // In the heat version, a compartment with pieces opens its category.
-            const linked = heat && pieces.length > 0
+            const levels = pieces.map((p) => heatLevel(data.logs, p, today))
+            const worn = levels.filter((l) => l === 'hot' || l === 'warm').length
+            const notWorn = levels.filter((l) => l === 'cold').length
+            const tooNew = levels.filter((l) => l === 'new').length
+            // A compartment with pieces opens its category.
+            const linked = pieces.length > 0
 
             const content = (
               <>
@@ -104,7 +101,7 @@ export default function ClosetBuildUp({
                           key={piece.id}
                           title={piece.name}
                           style={{ '--i': i } as CSSProperties}
-                          className={`closet-ball size-[22px] rounded-full ${ballClass(counts[i])}`}
+                          className={`closet-ball size-[22px] rounded-full ${ballClass(levels[i])}`}
                         />
                       ))}
                 </div>
@@ -121,9 +118,7 @@ export default function ClosetBuildUp({
                 <span className="sr-only">
                   {pieces.length === 0
                     ? `${CATEGORY_PLURALS[category]}: nothing yet.`
-                    : heat
-                      ? `${CATEGORY_PLURALS[category]}: ${pieces.length} ${pieces.length === 1 ? 'piece' : 'pieces'}, ${notWorn} not worn in 30 days.`
-                      : `${CATEGORY_PLURALS[category]}: ${pieces.length} ${pieces.length === 1 ? 'piece' : 'pieces'}, ${worn} worn so far.`}
+                    : `${CATEGORY_PLURALS[category]}: ${pieces.length} ${pieces.length === 1 ? 'piece' : 'pieces'}, ${notWorn} not worn lately${tooNew > 0 ? `, ${tooNew} too new to tell` : ''}.`}
                 </span>
               </>
             )

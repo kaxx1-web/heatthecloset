@@ -59,7 +59,7 @@ export type ClosetData = {
   plans?: Plan[]
 }
 
-// The three colors on the heat map:
-// hot = worn 3+ times, warm = worn once or twice, cold = not worn
-// (all counted over the last 30 days).
-export type HeatLevel = 'hot' | 'warm' | 'cold'
+// The heat map's states, counted over the last 30 days:
+// hot = worn 3+ times, warm = worn once or twice, cold = not worn,
+// new = not worn yet, but added too recently to say it's been forgotten.
+export type HeatLevel = 'hot' | 'warm' | 'cold' | 'new'
