@@ -18,3 +18,8 @@ export const signupOutline =
 
 export const onboardingOutline =
   'flex h-[52px] w-full shrink-0 items-center justify-center rounded-[14px] border-[1.5px] border-ink bg-white text-base font-bold text-ink hover:bg-fog'
+
+// The same shape with no outline: a white fill on the app's cream page.
+// Used where a black outline felt too heavy (the item page).
+export const softButton =
+  'flex h-[52px] w-full shrink-0 items-center justify-center rounded-[14px] bg-white text-base font-bold text-ink hover:bg-fog'

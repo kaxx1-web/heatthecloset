@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import closeIcon from '../assets/figma/close.svg'
 import lockIcon from '../assets/figma/lock.svg'
 import AddPieceSheet, { openAddPieceSheet } from '../components/AddPieceSheet'
 import ClosetBuildUp from '../components/ClosetBuildUp'
 import GarmentIcon from '../components/GarmentIcon'
 import HeatBar from '../components/HeatBar'
+import Toast from '../components/Toast'
 import { CATEGORY_PLURALS, HEAT, HEAT_ORDER, countLevels, piecesByHeat } from '../components/heat'
 import { DashedAddButton } from '../components/onboarding'
 import { CHALLENGE_DAYS, dayNumber } from '../data/stats'
@@ -12,6 +13,12 @@ import { addPiece, dismissTip, isTipDismissed, markWornToday } from '../data/sto
 import { CATEGORIES } from '../data/types'
 import type { ClosetData, ISODate, Profile } from '../data/types'
 import { routeHref } from '../navigation'
+
+// "A", "A and B", "A, B and C"
+function listNames(names: string[]): string {
+  if (names.length <= 1) return names.join('')
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+}
 
 type Props = {
   data: ClosetData
@@ -28,6 +35,23 @@ export default function HeatMapScreen({ data, profile, today, onChange, onPhotoC
   const sheetRef = useRef<HTMLDialogElement>(null)
   // The "how this works" tip on the locked screen, shown until closed once.
   const [showTip, setShowTip] = useState(() => !isTipDismissed('heatmap'))
+  // The confirmation shown after adding a piece.
+  const [toast, setToast] = useState('')
+  const clearToast = useCallback(() => setToast(''), [])
+  // Pieces added while the sheet is open. They're confirmed together in
+  // one message once it closes (it can stay open for several worn pieces).
+  const pending = useRef<{ worn: string[]; added: string[] }>({ worn: [], added: [] })
+
+  function confirmAdded() {
+    const { worn, added } = pending.current
+    pending.current = { worn: [], added: [] }
+    const parts: string[] = []
+    if (worn.length > 0) {
+      parts.push(`Added ${listNames(worn)} and logged ${worn.length === 1 ? 'it' : 'them'} as worn today.`)
+    }
+    if (added.length > 0) parts.push(`Added ${listNames(added)} to your closet.`)
+    if (parts.length > 0) setToast(parts.join(' '))
+  }
 
   // Not in the Figma frame. Since the Closet tab was removed, this is the
   // only place to add pieces you own but haven't worn (while logging, a new
@@ -46,8 +70,11 @@ export default function HeatMapScreen({ data, profile, today, onChange, onPhotoC
           const newPiece = next.pieces[next.pieces.length - 1]
           onChange(wornToday ? markWornToday(next, newPiece.id, today) : next)
           if (photo) void onPhotoChange(newPiece.id, photo)
+          pending.current[wornToday ? 'worn' : 'added'].push(name)
         }}
+        onClosed={confirmAdded}
       />
+      <Toast message={toast} onDone={clearToast} />
     </>
   )
 

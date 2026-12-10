@@ -101,7 +101,7 @@ export default function ProfileScreen({ data, profile, today, onLoadDemo, onRese
         </div>
       </div>
 
-      <div className="surface flex items-center gap-4 rounded-2xl border-[1.5px] border-[#e0e0e0] p-3.5">
+      <div className="surface flex items-center gap-4 rounded-2xl p-3.5">
         <Ring percent={percent} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <p className="text-[27px] leading-[1.15] font-bold text-ink">{percent}%</p>
@@ -136,7 +136,7 @@ export default function ProfileScreen({ data, profile, today, onLoadDemo, onRese
         )}
       </section>
 
-      <section aria-label="Settings" className="surface flex flex-col rounded-2xl border-[1.5px] border-[#e0e0e0] px-3.5 [&>*:last-child]:border-b-0">
+      <section aria-label="Settings" className="surface flex flex-col rounded-2xl px-3.5 [&>*:last-child]:border-b-0">
         {/* Not built yet, so these rows aren't buttons. */}
         <div className={rowClass}>
           <img src={imageIcon} width={22} height={22} alt="" />
@@ -163,14 +163,14 @@ export default function ProfileScreen({ data, profile, today, onLoadDemo, onRese
               <button
                 type="button"
                 onClick={() => askDemo(12)}
-                className="h-11 flex-1 rounded-xl border-[1.5px] border-ink text-sm font-bold text-ink"
+                className="h-11 flex-1 rounded-xl bg-fog text-sm font-bold text-ink hover:bg-[#e6e6e6]"
               >
                 Jump to day 12
               </button>
               <button
                 type="button"
                 onClick={() => askDemo(30)}
-                className="h-11 flex-1 rounded-xl border-[1.5px] border-ink text-sm font-bold text-ink"
+                className="h-11 flex-1 rounded-xl bg-fog text-sm font-bold text-ink hover:bg-[#e6e6e6]"
               >
                 Jump to day 30
               </button>

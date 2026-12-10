@@ -7,7 +7,11 @@ import { CATEGORIES } from '../data/types'
 import type { Category, ISODate } from '../data/types'
 import GarmentIcon from './GarmentIcon'
 import SpellingSuggestions from './SpellingSuggestions'
-import { onboardingOutline, onboardingPrimary } from './ui'
+import { onboardingPrimary } from './ui'
+
+// A grey-filled button: no outline, and still visible on the white sheet.
+const sheetSecondary =
+  'flex h-[52px] w-full shrink-0 items-center justify-center rounded-[14px] bg-fog text-base font-bold text-ink hover:bg-[#e6e6e6]'
 
 // Everything filled in on the sheet for one piece.
 export type NewPiece = {
@@ -23,8 +27,12 @@ type Props = {
   // Names already in the closet: their words count as spelled correctly.
   existingNames: string[]
   onAdd: (piece: NewPiece) => void
-  // Show the "I'm wearing it today" checkbox. Off where adding a piece
-  // already means you're wearing it (the logging screens).
+  // Called whenever the sheet closes (after adding, or with ✕ / Esc), so
+  // the screen can confirm everything that was added in one message.
+  onClosed?: () => void
+  // Show two buttons, "Add and log as worn" and "Just add it", instead of
+  // one. Off where adding a piece already means you're wearing it (the
+  // logging screens).
   offerWornToday?: boolean
 }
 
@@ -39,11 +47,11 @@ export function openAddPieceSheet(dialogRef: RefObject<HTMLDialogElement | null>
 // the bottom of the screen (mt-auto mb-0), so it gets Esc-to-close, focus
 // trapping and the dimmed backdrop for free.
 //
-// It stays open after each piece, so you can add several in a row: each
-// one is saved straight away, the name and photo clear, and the category,
-// date bought and "wearing it today" choice carry over. "Done" (or ✕ / Esc)
-// closes it.
-export default function AddPieceSheet({ dialogRef, existingNames, onAdd, offerWornToday = false }: Props) {
+// Adding a piece closes the sheet; the screen behind it confirms what
+// happened. The one exception is "Save and add another piece I'm wearing":
+// it logs this piece, clears the form and stays open, for logging a whole
+// outfit of new pieces in one go. ✕ or Esc closes it.
+export default function AddPieceSheet({ dialogRef, existingNames, onAdd, onClosed, offerWornToday = false }: Props) {
   const [name, setName] = useState('')
   const [category, setCategory] = useState<Category>('Top')
   const [error, setError] = useState('')
@@ -53,10 +61,10 @@ export default function AddPieceSheet({ dialogRef, existingNames, onAdd, offerWo
   const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null)
   const [photoMessage, setPhotoMessage] = useState('')
   const [preparing, setPreparing] = useState(false)
-  const [wornToday, setWornToday] = useState(false)
-  // Names added since the sheet opened, shown as "Added: …".
-  const [added, setAdded] = useState<string[]>([])
+  // Pieces logged as worn with "Save and add another" since it opened.
+  const [logged, setLogged] = useState<string[]>([])
   const today = todayISO()
+  const close = () => dialogRef.current?.close()
 
   // Free the preview URL once it's replaced or the sheet is reset.
   const photoUrl = photo?.url
@@ -94,19 +102,31 @@ export default function AddPieceSheet({ dialogRef, existingNames, onAdd, offerWo
       document.getElementById(nameError ? 'add-piece-name' : 'add-piece-bought')?.focus()
       return
     }
+    // Which submit button was pressed: "another", "worn" or "add".
+    // (Pressing Enter in a field counts as the first one, "another", which
+    // keeps the sheet open, so nothing closes by surprise.)
+    const submitter = (event.nativeEvent as SubmitEvent).submitter
+    const action = submitter instanceof HTMLButtonElement ? submitter.value : 'add'
+    const wornToday = offerWornToday && (action === 'worn' || action === 'another')
     onAdd({
       name: name.trim(),
       category,
       boughtOn,
       photo: photo?.blob ?? null,
-      wornToday: offerWornToday && wornToday,
+      wornToday,
     })
-    setAdded((current) => [...current, name.trim()])
-    setName('')
-    setPhoto(null)
-    setPhotoMessage('')
-    // Ready for the next one.
-    document.getElementById('add-piece-name')?.focus()
+    if (offerWornToday && action === 'another') {
+      // Stay open for the next piece. The category carries over; the
+      // name, photo and date bought are per piece, so they clear.
+      setLogged((current) => [...current, name.trim()])
+      setName('')
+      setBoughtOn('')
+      setPhoto(null)
+      setPhotoMessage('')
+      document.getElementById('add-piece-name')?.focus()
+      return
+    }
+    close() // handleClose (below) then clears the form
   }
 
   // Start fresh next time it opens.
@@ -117,11 +137,9 @@ export default function AddPieceSheet({ dialogRef, existingNames, onAdd, offerWo
     setDateError('')
     setPhoto(null)
     setPhotoMessage('')
-    setAdded([])
-    setWornToday(false)
+    setLogged([])
+    onClosed?.()
   }
-
-  const close = () => dialogRef.current?.close()
 
   return (
     <dialog
@@ -151,16 +169,14 @@ export default function AddPieceSheet({ dialogRef, existingNames, onAdd, offerWo
           </button>
         </div>
 
-        {/* What's been added so far. role="status" makes screen readers
-            announce each new piece without moving focus. */}
-        <div role="status" className={added.length === 0 ? 'sr-only' : 'flex flex-col gap-1.5'}>
-          {added.length > 0 && (
+        {/* What's been logged so far with "Save and add another".
+            role="status" announces each new piece without moving focus. */}
+        <div role="status" className={logged.length === 0 ? 'sr-only' : 'flex flex-col gap-1.5'}>
+          {logged.length > 0 && (
             <>
-              <p className="text-sm leading-[1.4] font-semibold">
-                Added {added.length} {added.length === 1 ? 'piece' : 'pieces'}
-              </p>
+              <p className="text-sm leading-[1.4] font-semibold">Logged as worn today</p>
               <ul className="flex flex-wrap gap-1.5">
-                {added.map((n, i) => (
+                {logged.map((n, i) => (
                   <li key={i} className="flex h-8 items-center gap-1 rounded-2xl bg-peach px-3 text-sm font-semibold">
                     <span aria-hidden="true">✓</span> {n}
                   </li>
@@ -294,28 +310,30 @@ export default function AddPieceSheet({ dialogRef, existingNames, onAdd, offerWo
           </div>
         </fieldset>
 
-        {offerWornToday && (
-          <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl bg-fog px-3.5 py-2.5">
-            <input
-              type="checkbox"
-              checked={wornToday}
-              onChange={(e) => setWornToday(e.target.checked)}
-              className="size-5 shrink-0 accent-ink"
-            />
-            <span className="flex flex-col leading-[1.4]">
-              <span className="text-sm font-semibold">I’m wearing it today</span>
-              <span className="text-xs text-ink-soft">Adds it to today’s outfit log too.</span>
-            </span>
-          </label>
-        )}
-
+        {/* Several submit buttons: the one pressed decides whether the
+            piece is also logged as worn today, and whether the sheet stays
+            open for another piece. */}
         <div className="flex flex-col gap-2.5">
-          <button type="submit" className={onboardingPrimary}>
-            {offerWornToday && wornToday ? 'Add and log as worn' : added.length > 0 ? 'Add another' : 'Add piece'}
-          </button>
-          {added.length > 0 && (
-            <button type="button" onClick={close} className={onboardingOutline}>
-              Done
+          {offerWornToday ? (
+            <>
+              <button
+                type="submit"
+                name="action"
+                value="another"
+                className="-mb-2 flex min-h-11 items-center justify-center gap-1.5 text-[15px] font-semibold text-ink-soft underline underline-offset-4"
+              >
+                <span aria-hidden="true">+</span> Save and add another piece I’m wearing
+              </button>
+              <button type="submit" name="action" value="worn" className={onboardingPrimary}>
+                Add and log as worn today
+              </button>
+              <button type="submit" name="action" value="add" className={sheetSecondary}>
+                Just add it to my closet
+              </button>
+            </>
+          ) : (
+            <button type="submit" className={onboardingPrimary}>
+              Add piece
             </button>
           )}
         </div>

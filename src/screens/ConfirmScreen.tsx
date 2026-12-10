@@ -177,7 +177,7 @@ export default function ConfirmScreen({ data, profile, today, day, photo, onChan
           // tells screen-reader users which piece they're on.
           <fieldset
             key={row.key}
-            className="surface flex flex-col gap-2 rounded-2xl border-[1.5px] border-[#e0e0e0] px-3 py-2.5"
+            className="surface flex flex-col gap-2 rounded-2xl px-3 py-2.5"
           >
             <legend className="sr-only">Piece {i + 1}</legend>
             <div className="flex items-center gap-3">

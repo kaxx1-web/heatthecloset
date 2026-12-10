@@ -7,7 +7,7 @@ import GarmentIcon from '../components/GarmentIcon'
 import { HEAT } from '../components/heat'
 import { BackLink } from '../components/onboarding'
 import { usePiecePhoto } from '../components/piecePhotos'
-import { onboardingOutline, onboardingPrimary } from '../components/ui'
+import { onboardingPrimary, softButton } from '../components/ui'
 import { formatDotDate } from '../data/dates'
 import { preparePhoto } from '../data/photos'
 import { CHALLENGE_DAYS, activePlans, goesWith, heatLevel, lastWorn, timesPhrase, timesWorn, timesWornEver } from '../data/stats'
@@ -133,16 +133,16 @@ export default function ItemScreen({ data, piece, today, onChange, onPhotoChange
 
       {/* <dl> pairs each label with its value for screen readers. */}
       <dl className="flex gap-2 leading-[1.4]">
-        <div className="surface flex flex-1 flex-col gap-0.5 rounded-[14px] border-[1.5px] border-[#e0e0e0] p-3">
+        <div className="surface flex flex-1 flex-col gap-0.5 rounded-[14px] p-3">
           <dt className="text-[14px] text-ink-soft">Last worn</dt>
           <dd className="text-[18px] font-bold text-ink">{last ? formatDotDate(last) : 'Not yet'}</dd>
         </div>
-        <div className="surface flex flex-1 flex-col gap-0.5 rounded-[14px] border-[1.5px] border-[#e0e0e0] p-3">
+        <div className="surface flex flex-1 flex-col gap-0.5 rounded-[14px] p-3">
           <dt className="text-[14px] text-ink-soft">Times worn</dt>
           <dd className="text-[18px] font-bold text-ink">{timesLabel}</dd>
         </div>
         {piece.boughtOn && (
-          <div className="surface flex flex-1 flex-col gap-0.5 rounded-[14px] border-[1.5px] border-[#e0e0e0] p-3">
+          <div className="surface flex flex-1 flex-col gap-0.5 rounded-[14px] p-3">
             <dt className="text-[14px] text-ink-soft">Bought</dt>
             <dd className="text-[18px] font-bold text-ink">{formatDotDate(piece.boughtOn)}</dd>
           </div>
@@ -185,14 +185,14 @@ export default function ItemScreen({ data, piece, today, onChange, onPhotoChange
           type="button"
           onClick={wearToday}
           disabled={wornToday}
-          className={`${onboardingOutline} gap-2 disabled:border-[#c8c8c8] disabled:text-ink-soft disabled:hover:bg-white`}
+          className={`${softButton} gap-2 disabled:text-ink-soft disabled:hover:bg-white`}
         >
           <img src={checkIcon} width={20} height={20} alt="" />
           {wornToday ? 'Worn today' : 'Mark as worn today'}
         </button>
         {/* An external link: target="_blank" opens a new tab, and
             rel="noopener noreferrer" stops that site from controlling this tab. */}
-        <a href="https://poshmark.com/sell" target="_blank" rel="noopener noreferrer" className={onboardingOutline}>
+        <a href="https://poshmark.com/sell" target="_blank" rel="noopener noreferrer" className={softButton}>
           Sell it on Poshmark
           <span className="sr-only"> (opens in a new tab)</span>
         </a>

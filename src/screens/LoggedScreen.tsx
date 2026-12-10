@@ -34,7 +34,7 @@ export default function LoggedScreen({ data, log, today, day }: Props) {
         </p>
       </div>
 
-      <ul className="surface flex flex-col gap-1 rounded-2xl border-[1.5px] border-[#e0e0e0] px-3.5 py-1.5">
+      <ul className="surface flex flex-col gap-1 rounded-2xl px-3.5 py-1.5">
         {pieces.map((piece) => (
           <li key={piece.id} className="flex items-center gap-3 py-1">
             <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-peach">

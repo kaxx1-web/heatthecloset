@@ -67,7 +67,7 @@ export default function HomeScreen({ data, profile, today }: Props) {
       {loggedToday && (
         <a
           href={routeHref('logged')}
-          className="surface flex min-h-[52px] items-center gap-3 rounded-[18px] border-[1.5px] border-[#e0e0e0] px-4 py-3 hover:bg-white"
+          className="surface flex min-h-[52px] items-center gap-3 rounded-[18px] px-4 py-3 hover:bg-white"
         >
           <span className="flex-1 leading-[1.4]">
             <span className="block text-[16px] font-bold text-ink">Today’s outfit is logged</span>
@@ -79,7 +79,7 @@ export default function HomeScreen({ data, profile, today }: Props) {
         </a>
       )}
 
-      <section aria-labelledby="progress-title" className="surface flex flex-col gap-2.5 rounded-[18px] border-[1.5px] border-[#e0e0e0] p-4">
+      <section aria-labelledby="progress-title" className="surface flex flex-col gap-2.5 rounded-[18px] p-4">
         <div className="flex items-center justify-between leading-[1.4]">
           <h2 id="progress-title" className="text-lg font-bold text-ink">
             Day {day} of {CHALLENGE_DAYS}
@@ -147,7 +147,7 @@ export default function HomeScreen({ data, profile, today }: Props) {
         </section>
       )}
 
-      <section aria-labelledby="suggested-title" className="surface flex flex-col gap-2.5 rounded-[18px] border-[1.5px] border-[#e0e0e0] p-4">
+      <section aria-labelledby="suggested-title" className="surface flex flex-col gap-2.5 rounded-[18px] p-4">
         <div className="flex items-center justify-between leading-[1.4]">
           <h2 id="suggested-title" className="text-lg font-bold text-ink">
             Suggested outfit
