@@ -12,7 +12,9 @@ const STEPS = [
   {
     icon: checkIcon,
     title: 'Check your pieces',
-    text: 'We suggest what you’re wearing. You confirm or fix it.',
+    // Says plainly that AI reads the photo, and where it runs (the same
+    // promise the AI status box makes on the confirm screen).
+    text: 'AI on your phone spots the pieces in your photo. You confirm or fix them.',
   },
   {
     icon: gridIcon,
