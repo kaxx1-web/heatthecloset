@@ -33,25 +33,28 @@ export default function WelcomeScreen({ onNameSaved }: Props) {
 
   return (
     <div className="flex flex-1 flex-col gap-4 px-6 pt-18 pb-7">
-      {/* Decorative garment tiles: hidden from screen readers. */}
-      <div aria-hidden="true" className="grid grid-cols-3 gap-2 pt-5 pb-1">
-        {TILES.map(({ icon, bg }, i) => (
-          // The tile color shows while the photo loads.
-          <div key={i} className={`h-20 overflow-hidden rounded-xl ${bg}`}>
-            <img src={icon} width={200} height={200} alt="" className="size-full object-cover" />
-          </div>
-        ))}
+      {/* The pictures and words are centred in the space above the buttons
+          (flex-1 + justify-center), so they sit in the middle of the screen
+          instead of crowding the top. */}
+      <div className="flex flex-1 flex-col justify-center gap-4">
+        {/* Decorative garment tiles: hidden from screen readers. */}
+        <div aria-hidden="true" className="grid grid-cols-3 gap-2 pb-1">
+          {TILES.map(({ icon, bg }, i) => (
+            // The tile color shows while the photo loads.
+            <div key={i} className={`h-24 overflow-hidden rounded-xl ${bg}`}>
+              <img src={icon} width={200} height={200} alt="" className="size-full object-cover" />
+            </div>
+          ))}
+        </div>
+
+        <h1 tabIndex={-1} className="text-[28px] leading-[1.15] font-extrabold tracking-[-0.4px] text-ink">
+          Your closet has more to offer.
+        </h1>
+        <p className="text-[16px] leading-[1.45] text-ink-soft">
+          Log your outfit each day for 30 days. Then see what you’ve stopped wearing, and wear it
+          again.
+        </p>
       </div>
-
-      <h1 tabIndex={-1} className="text-[28px] leading-[1.15] font-extrabold tracking-[-0.4px] text-ink">
-        Your closet has more to offer.
-      </h1>
-      <p className="text-[16px] leading-[1.45] text-ink-soft">
-        Log your outfit each day for 30 days. Then see what you’ve stopped wearing, and wear it
-        again.
-      </p>
-
-      <div className="flex-1" />
 
       <div className="flex flex-col gap-2">
         <button type="button" className={signupPrimary} onClick={() => askName(true)}>

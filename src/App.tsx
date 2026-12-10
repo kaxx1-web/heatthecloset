@@ -205,6 +205,7 @@ export default function App() {
               photo={photo}
               onChange={update}
               onSaved={finishLogging}
+              onPhotoChange={changePiecePhoto}
             />
           ) : screen === 'confirm' ? (
             // Later days: pick from your saved pieces.

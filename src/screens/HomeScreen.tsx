@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import bellIcon from '../assets/figma/bell.svg'
 import plusIcon from '../assets/figma/plus.svg'
 import lockIcon from '../assets/figma/lock.svg'
-import GarmentIcon from '../components/GarmentIcon'
+import PieceIcon from '../components/PieceIcon'
 import ProgressBar, { daysToGo } from '../components/ProgressBar'
 import WeekStrip from '../components/WeekStrip'
 import { formatLongDate } from '../data/dates'
@@ -133,8 +133,8 @@ export default function HomeScreen({ data, profile, today }: Props) {
             {plans.map((piece) => (
               <li key={piece.id}>
                 <a href={routeHref('item', piece.id)} className="flex items-center gap-2.5 rounded-xl bg-white px-2.5 py-2">
-                  <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-fog">
-                    <GarmentIcon category={piece.category} name={piece.name} size={56} pieceId={piece.id} />
+                  <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-fog">
+                    <PieceIcon pieceId={piece.id} category={piece.category} iconSize={32} />
                   </div>
                   <span className="flex-1 text-sm font-bold text-ink">{piece.name}</span>
                   <span aria-hidden="true" className="text-xl text-[#9a9a9a]">
@@ -163,11 +163,11 @@ export default function HomeScreen({ data, profile, today }: Props) {
                 <li key={piece.id} className="flex min-w-0 flex-1 flex-col items-center gap-1">
                   {/* The forgotten piece gets a peach tile so it stands out. */}
                   <div
-                    className={`flex h-[100px] w-full items-center justify-center rounded-xl ${
+                    className={`flex h-[100px] w-full items-center justify-center overflow-hidden rounded-xl ${
                       piece.id === suggestion.focus.id ? 'bg-peach' : 'bg-fog'
                     }`}
                   >
-                    <GarmentIcon category={piece.category} name={piece.name} size={88} pieceId={piece.id} />
+                    <PieceIcon pieceId={piece.id} category={piece.category} iconSize={44} />
                   </div>
                   <span className="line-clamp-2 text-center text-xs leading-[1.3] text-ink">{piece.name}</span>
                   {/* Times worn in the last 30 days. */}

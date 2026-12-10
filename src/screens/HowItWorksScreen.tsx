@@ -1,6 +1,7 @@
 import cameraIcon from '../assets/figma/step-camera.svg'
 import checkIcon from '../assets/figma/step-check.svg'
 import gridIcon from '../assets/figma/step-grid.svg'
+import shieldIcon from '../assets/icons/step-shield.svg'
 import { BackLink, StepDots } from '../components/onboarding'
 import { onboardingPrimary } from '../components/ui'
 import { routeHref } from '../navigation'
@@ -18,6 +19,11 @@ const STEPS = [
     title: 'See what you’ve forgotten',
     text: 'On day 30, your heat map shows what you didn’t wear.',
   },
+  {
+    icon: shieldIcon,
+    title: 'You’re in control',
+    text: 'Review your photos before saving. You can always log an outfit without a photo.',
+  },
 ]
 
 export default function HowItWorksScreen() {
@@ -29,10 +35,12 @@ export default function HowItWorksScreen() {
         How it works
       </h1>
 
-      <ol className="flex flex-col gap-[26px] pt-2.5">
+      {/* gap-5 (was 26px) so the fourth step and Next fit on smaller phones. */}
+      <ol className="flex flex-col gap-5 pt-2.5">
         {STEPS.map(({ icon, title, text }) => (
           <li key={title} className="flex items-start gap-4">
-            <div className="flex size-[52px] shrink-0 items-center justify-center rounded-[14px] bg-peach">
+            {/* White, not peach: peach blended into the page background. */}
+            <div className="flex size-[52px] shrink-0 items-center justify-center rounded-[14px] bg-white">
               <img src={icon} width={26} height={26} alt="" />
             </div>
             <div className="flex flex-1 flex-col gap-[3px] leading-[1.4]">

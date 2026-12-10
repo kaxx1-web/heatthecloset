@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { identifyOutfit } from '../ai/identify'
 import { matchGuesses } from '../ai/matchPieces'
@@ -7,7 +7,9 @@ import AddPieceSheet, { openAddPieceSheet } from '../components/AddPieceSheet'
 import AiStatusBox from '../components/AiStatusBox'
 import type { AiStatus } from '../components/AiStatusBox'
 import { ConfirmHeader, DashedAddButton } from '../components/onboarding'
+import { PiecePhotosContext } from '../components/piecePhotos'
 import { onboardingPrimary } from '../components/ui'
+import { savePiecesFromOutfit } from '../data/photos'
 import { suggestPieces } from '../data/stats'
 import { addPiece, saveLog } from '../data/storage'
 import { CATEGORIES } from '../data/types'
@@ -60,6 +62,7 @@ type Props = {
 export default function PickPiecesScreen({ data, today, day, photo, onChange, onSaved, onPhotoChange }: Props) {
   const todaysLog = data.logs.find((log) => log.date === today)
   const sheetRef = useRef<HTMLDialogElement>(null)
+  const { own: ownPhotos } = useContext(PiecePhotosContext)
 
   // Editing today again? Start from what was saved. With a photo,
   // pre-select the most-worn piece in each category until the AI answers.
@@ -139,6 +142,12 @@ export default function PickPiecesScreen({ data, today, day, photo, onChange, on
       return
     }
     onChange(saveLog(data, today, selected))
+    // Pieces you're wearing that have no picture yet get a zoomed-in
+    // square of today's photo. Pieces that already have one keep it.
+    if (photo) {
+      const needPicture = data.pieces.filter((piece) => selected.includes(piece.id) && !ownPhotos[piece.id])
+      void savePiecesFromOutfit(photo.blob, needPicture, onPhotoChange)
+    }
     onSaved()
   }
 

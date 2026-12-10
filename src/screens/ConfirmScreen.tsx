@@ -8,6 +8,7 @@ import type { AiStatus } from '../components/AiStatusBox'
 import { ConfirmHeader, DashedAddButton } from '../components/onboarding'
 import SpellingSuggestions from '../components/SpellingSuggestions'
 import { onboardingPrimary } from '../components/ui'
+import { savePiecesFromOutfit } from '../data/photos'
 import { addPiece, saveLog, setProfile } from '../data/storage'
 import { CATEGORIES } from '../data/types'
 import type { Category, ClosetData, ISODate, Profile } from '../data/types'
@@ -68,9 +69,11 @@ type Props = {
   photo: { blob: Blob; url: string } | null
   onChange: (next: ClosetData) => void
   onSaved: () => void
+  // Saves a piece's picture (see App); false if it couldn't be saved.
+  onPhotoChange: (pieceId: string, photo: Blob) => Promise<boolean>
 }
 
-export default function ConfirmScreen({ data, profile, today, day, photo, onChange, onSaved }: Props) {
+export default function ConfirmScreen({ data, profile, today, day, photo, onChange, onSaved, onPhotoChange }: Props) {
   const [rows, setRows] = useState<Row[]>(startingRows)
   const [newRowKey, setNewRowKey] = useState<string | null>(null)
   const [error, setError] = useState('')
@@ -153,6 +156,13 @@ export default function ConfirmScreen({ data, profile, today, day, photo, onChan
       pieceIds.push(next.pieces[next.pieces.length - 1].id)
     }
     onChange(saveLog(next, today, pieceIds))
+    // Each new piece gets a zoomed-in square of today's photo as its
+    // picture. It finishes in the background; pieces show their drawn
+    // icon until then.
+    if (photo) {
+      const added = next.pieces.filter((piece) => pieceIds.includes(piece.id))
+      void savePiecesFromOutfit(photo.blob, added, onPhotoChange)
+    }
     onSaved()
   }
 
