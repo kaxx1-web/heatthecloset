@@ -11,15 +11,19 @@ export default function PieceIcon({
   pieceId,
   category,
   iconSize,
+  iconColor = 'text-ink-soft',
+  photoClassName = '',
 }: {
   pieceId: string
   category: Category
   iconSize: number
+  iconColor?: string // a text color class for the drawn icon
+  photoClassName?: string // extra classes for the photo, e.g. rounded corners
 }) {
   const photo = usePiecePhoto(pieceId)
-  if (photo) return <img src={photo} alt="" decoding="async" className="size-full object-cover" />
+  if (photo) return <img src={photo} alt="" decoding="async" className={`size-full object-cover ${photoClassName}`} />
   return (
-    <span className="text-ink-soft">
+    <span className={iconColor}>
       <CategoryIcon category={category} size={iconSize} />
     </span>
   )

@@ -3,9 +3,10 @@ import type { ChangeEvent } from 'react'
 import calendarIcon from '../assets/figma/calendar-white.svg'
 import checkIcon from '../assets/figma/check-dark.svg'
 import ConfirmDialog, { openConfirmDialog } from '../components/ConfirmDialog'
-import GarmentIcon from '../components/GarmentIcon'
+import CategoryIcon from '../components/CategoryIcon'
 import { HEAT } from '../components/heat'
 import { BackLink } from '../components/onboarding'
+import PieceIcon from '../components/PieceIcon'
 import { usePiecePhoto } from '../components/piecePhotos'
 import { onboardingPrimary, softButton } from '../components/ui'
 import { formatDotDate } from '../data/dates'
@@ -82,7 +83,7 @@ export default function ItemScreen({ data, piece, today, onChange, onPhotoChange
     setMessage('Photo removed.')
   }
 
-  function letGo() {
+  function remove() {
     void onPhotoChange(null)
     onChange(removePiece(data, piece.id))
     navigate('heatmap', piece.category)
@@ -95,12 +96,14 @@ export default function ItemScreen({ data, piece, today, onChange, onPhotoChange
     <div className="flex flex-1 flex-col gap-3.5 px-5 pt-17 pb-6">
       <BackLink href={backHref} label="Back" historyBack />
 
-      <div className={`flex h-60 shrink-0 items-center justify-center rounded-[20px] ${HEAT[level].bg}`}>
+      {/* A plain grey panel: the heat level is in the label under the name. */}
+      <div className="flex h-60 shrink-0 items-center justify-center rounded-[20px] bg-fog">
         {photo ? (
-          // The piece's own photo. The heat color still shows around it.
           <img src={photo} width={208} height={208} alt={`Photo of ${piece.name}`} className="aspect-square rounded-2xl object-cover" />
         ) : (
-          <GarmentIcon category={piece.category} name={piece.name} size={208} pieceId={piece.id} />
+          <span className="text-ink-soft">
+            <CategoryIcon category={piece.category} size={96} />
+          </span>
         )}
       </div>
 
@@ -157,8 +160,8 @@ export default function ItemScreen({ data, piece, today, onChange, onPhotoChange
           <ul className="flex gap-2">
             {partners.map((p) => (
               <li key={p.id} className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <div className="flex h-[100px] items-center justify-center rounded-xl bg-peach">
-                  <GarmentIcon category={p.category} name={p.name} size={88} pieceId={p.id} />
+                <div className="flex h-[100px] items-center justify-center overflow-hidden rounded-xl bg-fog">
+                  <PieceIcon pieceId={p.id} category={p.category} iconSize={44} />
                 </div>
                 <span className="text-[14px] leading-[1.4] text-ink">{p.name}</span>
               </li>
@@ -190,27 +193,36 @@ export default function ItemScreen({ data, piece, today, onChange, onPhotoChange
           <img src={checkIcon} width={20} height={20} alt="" />
           {wornToday ? 'Worn today' : 'Mark as worn today'}
         </button>
-        {/* An external link: target="_blank" opens a new tab, and
-            rel="noopener noreferrer" stops that site from controlling this tab. */}
-        <a href="https://poshmark.com/sell" target="_blank" rel="noopener noreferrer" className={softButton}>
-          Sell it on Poshmark
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
-        <button
-          type="button"
-          onClick={() => openConfirmDialog(confirmRef)}
-          className="flex h-11 items-center justify-center rounded-[14px] text-[16px] font-semibold text-ink"
-        >
-          Let it go
-        </button>
+        {/* The less common actions, as two quiet text links instead of more
+            full-width buttons. */}
+        <div className="flex items-center justify-center gap-6">
+          {/* An external link: target="_blank" opens a new tab, and
+              rel="noopener noreferrer" stops that site from controlling this tab. */}
+          <a
+            href="https://poshmark.com/sell"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-11 items-center text-[15px] font-semibold text-ink-soft underline underline-offset-4"
+          >
+            Sell on Poshmark
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          <button
+            type="button"
+            onClick={() => openConfirmDialog(confirmRef)}
+            className="flex min-h-11 items-center text-[15px] font-semibold text-ink-soft underline underline-offset-4"
+          >
+            Remove
+          </button>
+        </div>
       </div>
 
       <ConfirmDialog
         dialogRef={confirmRef}
-        title={`Let go of ${piece.name}?`}
+        title={`Remove ${piece.name}?`}
         message="It will be removed from your closet and from every outfit it was logged in. This can’t be undone."
         confirmLabel="Remove piece"
-        onConfirm={letGo}
+        onConfirm={remove}
       />
     </div>
   )

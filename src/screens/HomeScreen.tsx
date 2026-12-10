@@ -26,6 +26,17 @@ type Props = {
 
 // Under each piece of the suggested outfit: "Not worn" or "Worn 3×".
 // The × is read aloud as "times" by screen readers via the sr-only text.
+// Suggested outfit tiles are white, with the heat map's colors as a thin
+// outline only, so they stay calm: tan = not worn, orange = 1–2 times,
+// rust = 3+ times (last 30 days). The "wear again" piece gets a soft peach
+// fill and no outline, so it's the one that stands out.
+function heatTile(count: number, focus: boolean): string {
+  if (focus) return 'bg-peach'
+  if (count === 0) return 'bg-white ring-2 ring-inset ring-[#e0cdb8]'
+  if (count <= 2) return 'bg-white ring-2 ring-inset ring-apricot'
+  return 'bg-white ring-2 ring-inset ring-rust'
+}
+
 function wornLabel(count: number) {
   if (count === 0) return 'Not worn'
   return (
@@ -125,15 +136,20 @@ export default function HomeScreen({ data, profile, today }: Props) {
       {/* Pieces saved with "Wear it this week" on the item detail screen.
           Each one drops off after 7 days, or once it's been worn. */}
       {plans.length > 0 && (
-        <section aria-labelledby="plans-title" className="flex flex-col gap-2.5 rounded-[18px] bg-peach p-4">
+        // A white card like the others on Home (peach blended into the
+        // page background). The rows inside are light grey.
+        <section aria-labelledby="plans-title" className="surface flex flex-col gap-2.5 rounded-[18px] p-4">
           <h2 id="plans-title" className="text-lg leading-[1.4] font-bold text-ink">
             Wear it this week
           </h2>
           <ul className="flex flex-col gap-2">
             {plans.map((piece) => (
               <li key={piece.id}>
-                <a href={routeHref('item', piece.id)} className="flex items-center gap-2.5 rounded-xl bg-white px-2.5 py-2">
-                  <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-fog">
+                <a
+                  href={routeHref('item', piece.id)}
+                  className="flex items-center gap-2.5 rounded-xl bg-fog px-2.5 py-2 hover:bg-[#ebebeb]"
+                >
+                  <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white">
                     <PieceIcon pieceId={piece.id} category={piece.category} iconSize={32} />
                   </div>
                   <span className="flex-1 text-sm font-bold text-ink">{piece.name}</span>
@@ -158,24 +174,46 @@ export default function HomeScreen({ data, profile, today }: Props) {
         </div>
         {suggestion ? (
           <>
-            <ul className="flex gap-2">
-              {suggestion.outfit.map((piece) => (
-                <li key={piece.id} className="flex min-w-0 flex-1 flex-col items-center gap-1">
-                  {/* The forgotten piece gets a peach tile so it stands out. */}
-                  <div
-                    className={`flex h-[100px] w-full items-center justify-center overflow-hidden rounded-xl ${
-                      piece.id === suggestion.focus.id ? 'bg-peach' : 'bg-fog'
-                    }`}
-                  >
-                    <PieceIcon pieceId={piece.id} category={piece.category} iconSize={44} />
-                  </div>
-                  <span className="line-clamp-2 text-center text-xs leading-[1.3] text-ink">{piece.name}</span>
-                  {/* Times worn in the last 30 days. */}
-                  <span className="text-center text-xs leading-[1.3] text-ink-soft">
-                    {wornLabel(timesWorn(data.logs, piece.id, CHALLENGE_DAYS, today))}
-                  </span>
-                </li>
-              ))}
+            {/* One look built around the forgotten piece: it comes first,
+                tagged "Wear again", joined by + to your go-to pieces. The
+                + signs are decoration (aria-hidden). */}
+            <ul className="flex items-start">
+              {[suggestion.focus, ...suggestion.outfit.filter((p) => p.id !== suggestion.focus.id)].map(
+                (piece, i) => {
+                  const count = timesWorn(data.logs, piece.id, CHALLENGE_DAYS, today)
+                  const focus = piece.id === suggestion.focus.id
+                  const tile = heatTile(count, focus)
+                  return (
+                    <li key={piece.id} className="flex min-w-0 flex-1 items-start">
+                      {i > 0 && (
+                        <span aria-hidden="true" className="flex h-[88px] w-4 shrink-0 items-center justify-center text-base font-bold text-[#9a9a9a]">
+                          +
+                        </span>
+                      )}
+                      <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
+                        {/* p-1: if the piece has its own photo, the heat color
+                            still shows as a frame around it. */}
+                        <div className={`flex h-[88px] w-full items-center justify-center overflow-hidden rounded-xl p-1 ${tile}`}>
+                          <PieceIcon
+                            pieceId={piece.id}
+                            category={piece.category}
+                            iconSize={40}
+                            photoClassName="rounded-lg"
+                          />
+                        </div>
+                        <span
+                          className={`text-[11px] leading-[1.3] font-bold tracking-[0.04em] uppercase ${focus ? 'text-[#b34c19]' : 'text-ink-soft'}`}
+                        >
+                          {focus ? 'Wear again' : 'Go-to'}
+                        </span>
+                        <span className="line-clamp-2 text-center text-xs leading-[1.3] text-ink">{piece.name}</span>
+                        {/* Times worn in the last 30 days. */}
+                        <span className="text-center text-xs leading-[1.3] text-ink-soft">{wornLabel(count)}</span>
+                      </div>
+                    </li>
+                  )
+                },
+              )}
             </ul>
             <p className="text-sm leading-[1.4] text-ink-soft">
               Your {suggestion.focus.name}{' '}

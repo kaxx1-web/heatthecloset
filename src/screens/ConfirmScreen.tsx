@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { identifyOutfit } from '../ai/identify'
 import chevronDown from '../assets/figma/chevron-down.svg'
-import GarmentIcon from '../components/GarmentIcon'
+import CategoryIcon from '../components/CategoryIcon'
 import AiStatusBox from '../components/AiStatusBox'
 import type { AiStatus } from '../components/AiStatusBox'
 import { ConfirmHeader, DashedAddButton } from '../components/onboarding'
@@ -191,8 +191,10 @@ export default function ConfirmScreen({ data, profile, today, day, photo, onChan
           >
             <legend className="sr-only">Piece {i + 1}</legend>
             <div className="flex items-center gap-3">
-              <div className="flex size-16 shrink-0 items-center justify-center rounded-[10px] bg-fog">
-                <GarmentIcon category={row.category} name={row.name} size={56} />
+              {/* The drawn icon for the row's category, not a stock photo. Once
+                  saved, the piece gets a picture cut from today's photo. */}
+              <div className="flex size-16 shrink-0 items-center justify-center rounded-[10px] bg-fog text-ink-soft">
+                <CategoryIcon category={row.category} size={32} />
               </div>
 
               <div className="flex min-w-0 flex-1 gap-2">

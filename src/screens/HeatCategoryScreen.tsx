@@ -1,6 +1,6 @@
-import GarmentIcon from '../components/GarmentIcon'
+import PieceIcon from '../components/PieceIcon'
 import HeatBar from '../components/HeatBar'
-import { CATEGORY_PLURALS, HEAT, countLevels, piecesByHeat } from '../components/heat'
+import { CATEGORY_PLURALS, countLevels, piecesByHeat } from '../components/heat'
 import { BackLink } from '../components/onboarding'
 import { formatDotDate } from '../data/dates'
 import { timesPhrase } from '../data/stats'
@@ -37,15 +37,15 @@ export default function HeatCategoryScreen({ data, category, today }: Props) {
       <HeatBar counts={counts} />
 
       <ul className="flex flex-col gap-2.5">
-        {items.map(({ piece, level, count, last }) => (
+        {items.map(({ piece, count, last }) => (
           <li key={piece.id}>
             <a
               href={routeHref('item', piece.id)}
               className="flex items-center gap-2.5 rounded-[14px] bg-white px-2.5 py-2 hover:bg-[#fafafa]"
             >
-              {/* The tile color shows the heat level; the text says it too. */}
-              <div className={`flex size-16 shrink-0 items-center justify-center rounded-xl ${HEAT[level].bg}`}>
-                <GarmentIcon category={category} name={piece.name} size={56} pieceId={piece.id} />
+              {/* A plain grey tile; the text says how often it's been worn. */}
+              <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-fog">
+                <PieceIcon pieceId={piece.id} category={category} iconSize={32} />
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-px leading-[1.4]">
                 <span className="text-sm font-bold text-ink">{piece.name}</span>
